@@ -1,4 +1,4 @@
-# TerraTwin
+# ARGAL5
 
 Research-support prototype for comparing Earth terrain analogues with selected lunar or Martian regions using documented geospatial evidence.
 
