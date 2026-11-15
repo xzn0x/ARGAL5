@@ -228,24 +228,6 @@
             <span class="text-zinc-500">CLICK TO RESET</span>
           </div>
         </div>
-
-        <!-- Floating Score Tier Filters Bar -->
-        <div class="absolute top-20 right-8 sm:right-[430px] z-30 pointer-events-auto flex flex-wrap items-center gap-2 bg-black/80 backdrop-blur-md px-3 py-2 border border-zinc-800 rounded-sm">
-          <span class="font-mono text-[9px] uppercase tracking-wider text-zinc-500 mr-1">FILTER:</span>
-          <button type="button" data-filter="all" class="px-2.5 py-1 text-xs font-mono rounded-full border border-brand bg-zinc-900 text-white transition-colors cursor-pointer">All Points (15)</button>
-          <button type="button" data-filter="high" class="px-2.5 py-1 text-xs font-mono rounded-full border border-zinc-800 hover:border-emerald-500 text-zinc-300 hover:text-emerald-400 transition-colors cursor-pointer flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-            <span>&gt;80% High</span>
-          </button>
-          <button type="button" data-filter="good" class="px-2.5 py-1 text-xs font-mono rounded-full border border-zinc-800 hover:border-cyan-500 text-zinc-300 hover:text-cyan-400 transition-colors cursor-pointer flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-cyan-500 inline-block"></span>
-            <span>70–79% Good</span>
-          </button>
-          <button type="button" data-filter="med" class="px-2.5 py-1 text-xs font-mono rounded-full border border-zinc-800 hover:border-amber-500 text-zinc-300 hover:text-amber-400 transition-colors cursor-pointer flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
-            <span>60–69% Mod</span>
-          </button>
-        </div>
       </div>
 
       <!-- Top-Left Telemetry HUD & Target Selector -->
@@ -279,6 +261,29 @@
               <label for="earthTargetSelect" class="block font-mono text-[9px] uppercase tracking-wider text-zinc-500 mb-1">Active Planetary Reference Target:</label>
               <select id="earthTargetSelect" class="w-full bg-zinc-900 border border-zinc-800 text-white font-mono text-xs py-1.5 px-2.5 rounded-sm focus:border-brand focus:outline-none cursor-pointer">
               </select>
+            </div>
+
+            <!-- Analogue Score Tier Filter -->
+            <div class="pt-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-mono text-[9px] uppercase tracking-wider text-zinc-400 font-semibold">FILTER ANALOGUES:</span>
+                <span class="font-mono text-[9px] text-zinc-500">SCORE TIERS</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-filter="all" class="px-2.5 py-1 text-xs font-mono rounded-full border border-brand bg-zinc-900 text-white transition-colors cursor-pointer active">All Points (15)</button>
+                <button type="button" data-filter="high" class="px-2.5 py-1 text-xs font-mono rounded-full border border-zinc-800 hover:border-emerald-500 text-zinc-300 hover:text-emerald-400 transition-colors cursor-pointer flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                  <span>&gt;80% High</span>
+                </button>
+                <button type="button" data-filter="good" class="px-2.5 py-1 text-xs font-mono rounded-full border border-zinc-800 hover:border-cyan-500 text-zinc-300 hover:text-cyan-400 transition-colors cursor-pointer flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-cyan-500 inline-block"></span>
+                  <span>70–79% Good</span>
+                </button>
+                <button type="button" data-filter="med" class="px-2.5 py-1 text-xs font-mono rounded-full border border-zinc-800 hover:border-amber-500 text-zinc-300 hover:text-amber-400 transition-colors cursor-pointer flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+                  <span>60–69% Mod</span>
+                </button>
+              </div>
             </div>
           </div>
 

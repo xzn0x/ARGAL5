@@ -1348,60 +1348,60 @@ function getEarthAnalogueComparison(targetSite, earthSite, matchScore, rankIdx =
   // Similarities: What matches and can be realistically tested on Earth
   const similarities = [
     {
-      category: 'Terrain Difficulty & Geomorphological Analogy',
+      category: 'Terrain & Slope Morphology',
       title: `${targetSite.name} (${targetBodyUpper}) ↔ ${earth.name}`,
-      desc: `Geomorphological scenario match (${score}% fidelity): ${earth.strong || profile.terrain_desc}. ${slopeAnalysis}`
+      desc: `Terrain similarity (${score}% match): ${earth.strong || profile.terrain_desc}. ${slopeAnalysis}`
     },
     {
-      category: 'Regolith Granulometry & Wheel Contact Physics',
+      category: 'Soil & Surface Granulometry',
       title: `Surface Particulate Dynamics (${grainT} mm vs ${grainE} mm)`,
-      desc: `${grainAnalysis} Allows mission engineers to measure wheel sinkage and calibrate autonomous traction-control software under realistic soil resistance.`
+      desc: `${grainAnalysis} Allows engineers to assess wheel sinkage and calibrate autonomous traction control under realistic resistance.`
     },
     {
-      category: 'Rover Subsystem Validation Capabilities',
-      title: 'Directly Testable Flight Subsystems on Earth',
+      category: 'Directly Testable Subsystems',
+      title: 'Validatable Systems on Earth',
       desc: `Testing at ${earth.name} validates: ${profile.subsystems_tested.join('; ')}.`
     },
     {
-      category: 'Pre-Mission Field Simulation Heritage',
-      title: 'Historical & Proposed Mission Testing Heritage',
-      desc: `Utilized by planetary exploration campaigns (${profile.tested_rovers.join(', ')}) to practice tactical drive sequencing and instrument operations before launch.`
+      category: 'Field Testing Heritage',
+      title: 'Exploration Heritage',
+      desc: `Utilized by planetary missions and research teams (${profile.tested_rovers.join(', ')}) to practice tactical traverse sequencing and tool operations.`
     }
   ];
 
-  // Unmatched: Critical physical discrepancies & engineering workarounds
+  // Unmatched: Key physical differences and testing adaptations
   const unmatched = [
     {
-      category: 'Gravitational Disparity (1.0g Earth vs Lower Planetary Gravity)',
-      title: `Gravity Delta: 1.00g Earth vs ${isMars ? '0.38g Mars' : '0.17g Moon'}`,
-      severity: 'Extreme',
-      desc: `On Earth, the rover exerts ${isMars ? '2.6×' : '6.0×'} more downward weight than on ${targetBodyUpper}, artificially increasing wheel sinkage and motor strain. 
-
-ENGINEERING WORKAROUND: In Earth field trials at ${earth.name}, teams deploy lightweight surrogate rovers (e.g., NASA's 'Scarecrow' testbed) or crane-tethered vertical offloading rigs to reproduce the exact planetary ground pressure.`
-    },
-    {
-      category: 'Atmospheric Pressure Void & Thermal Convection Barrier',
-      title: `Atmospheric Disparity: ${pressE} mbar Earth vs ${pressT} mbar ${targetBodyUpper}`,
-      severity: 'Extreme',
-      desc: `Earth's dense air allows convective motor cooling, aerodynamic parachute drag, and sound propagation. ${targetBodyUpper}'s ${pressT} mbar environment allows zero convective cooling and instant volatile sublimation. 
-
-ENGINEERING WORKAROUND: Earth analogue trials validate mechanical kinematics and navigation algorithms; thermal dissipation and vacuum lubrications are certified separately in Thermal-Vacuum (TVAC) chambers.`
-    },
-    {
-      category: 'Thermal Extremes & Diurnal Shock',
-      title: `Thermal Delta: ${tempE}°C Earth vs ${tempT}°C ${targetBodyUpper} (Δ${tempDelta}°C)`,
+      category: 'Gravity Difference',
+      title: `Gravity: 1.00g Earth vs ${isMars ? '0.38g Mars' : '0.17g Moon'}`,
+      challenge: 'Gravity Difference',
       severity: 'High',
-      desc: `Ambient temperatures differ by ${tempDelta}°C. ${targetBodyUpper} endures cryogenic shadows (${isMars ? '-125°C winter chill' : '-150°C to -240°C lunar night'}), whereas ${earth.name} provides relatively mild terrestrial conditions. 
-
-ENGINEERING WORKAROUND: Rover gearboxes and electronics tested at ${earth.name} must be pre-qualified in cryogenic liquid-nitrogen soaks to prevent cold-embrittlement of cables and gears.`
+      desc: `On Earth, vehicles exert ${isMars ? '2.6×' : '6.0×'} more downward weight than on ${targetBodyUpper}, increasing wheel sinkage and motor strain on natural soil.`,
+      workaround: `Deploy lightweight surrogate rover frames or vertical crane offloading rigs to reproduce the exact planetary wheel ground pressure.`
     },
     {
-      category: 'Soil Moisture & Electrostatic State',
-      title: 'Atmospheric Humidity vs Electrostatic Vacuum Regolith',
-      severity: 'Medium',
-      desc: `Earth soils possess ambient moisture films creating capillary cohesion. ${targetBodyUpper} regolith is bone-dry, electrostatically charged, and consists of razor-sharp unweathered impact shards. 
-
-ENGINEERING WORKAROUND: Field tests establish macro-scale obstacle traversal; fine electrostatic dust seal abrasion is tested with dry lunar/Martian simulant in sealed nitrogen chambers.`
+      category: 'Atmospheric Pressure',
+      title: `Pressure: ${pressE} mbar Earth vs ${pressT} mbar ${targetBodyUpper}`,
+      challenge: 'Atmospheric Pressure',
+      severity: 'High',
+      desc: `Earth's atmosphere provides natural air cooling and drag. ${targetBodyUpper}'s near-vacuum environment has zero convective cooling.`,
+      workaround: `Validate mechanical movement in the field; perform thermal dissipation and vacuum bearing tests in TVAC vacuum chambers.`
+    },
+    {
+      category: 'Temperature Extremes',
+      title: `Temperature Delta: ${tempE}°C Earth vs ${tempT}°C ${targetBodyUpper} (Δ${tempDelta}°C)`,
+      challenge: 'Temperature Extremes',
+      severity: 'Moderate',
+      desc: `Ambient temperatures differ by ${tempDelta}°C. ${targetBodyUpper} experiences extreme cold down to ${isMars ? '-125°C' : '-180°C'}.`,
+      workaround: `Pre-qualify lubricants, gearboxes, and wiring in cryogenic thermal soaks before field testing.`
+    },
+    {
+      category: 'Moisture & Regolith Conditions',
+      title: 'Moisture vs Dry Electrostatic Regolith',
+      challenge: 'Moisture & Regolith Conditions',
+      severity: 'Moderate',
+      desc: `Earth soils contain moisture films that bind particles. ${targetBodyUpper} dust is bone-dry and electrostatically charged.`,
+      workaround: `Focus field trials on macro-scale obstacle traversal; evaluate fine dust seal abrasion with dry simulant in sealed nitrogen chambers.`
     }
   ];
 

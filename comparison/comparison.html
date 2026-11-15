@@ -16,9 +16,9 @@
         extend: {
           colors: {
             brand: {
-              DEFAULT: '#df8464',
-              light: '#ffd7c8',
-              dark: '#a3482a'
+              DEFAULT: '#d97706',
+              light: '#ffb77d',
+              dark: '#92400e'
             }
           },
           fontFamily: {
@@ -50,45 +50,37 @@
       html, body {
         margin: 0;
         padding: 0;
-        background-color: #050608;
-        color: #e5e1e4;
+        background-color: #000000;
+        color: #e4e4e7;
         font-family: 'Roboto', sans-serif !important;
         -webkit-font-smoothing: antialiased;
       }
     }
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 4px;
+      height: 4px;
     }
     ::-webkit-scrollbar-track {
-      background: #090c14;
+      background: #0a0a0c;
     }
     ::-webkit-scrollbar-thumb {
       background: #27272a;
-      border-radius: 3px;
+      border-radius: 2px;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #3f3f46;
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#050608] text-zinc-200 flex flex-col">
+<body class="min-h-screen bg-black text-zinc-200 antialiased font-sans select-none flex flex-col">
 
-  <!-- Top App Navigation Bar -->
-  <header class="w-full bg-[#0a0a0c]/95 backdrop-blur-md border-b border-zinc-800 z-40 sticky top-0">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-      
-      <!-- Brand Logo & Title -->
-      <div class="flex items-center gap-3">
-        <a href="../index.html" class="flex items-center gap-2">
-          <img src="../assets/argal-logo.png" alt="ARGAL Logo" class="h-6 w-auto" onerror="this.onerror=null;this.src='../assets/argal-symbol.png'">
-        </a>
-        <div class="flex flex-col justify-center">
-          <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors leading-none">ARGAL</a>
-        </div>
+  <!-- Fixed Top Header -->
+  <header class="fixed top-0 left-0 w-full z-50 bg-black/85 backdrop-blur-md border-b border-zinc-800">
+    <div class="h-14 w-full px-6 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors leading-none">ARGAL</a>
       </div>
 
-      <!-- Navigation Links -->
       <nav class="flex items-center gap-6 sm:gap-8 h-full">
         <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../moon/moon.html">Moon</a>
         <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../mars/mars.html">Mars</a>
@@ -97,70 +89,124 @@
         <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../rankings/rankings.html">Rankings</a>
       </nav>
 
-      <div class="hidden lg:flex items-center w-0"></div>
+      <div class="relative flex items-center gap-2">
+        <div class="relative hidden md:flex items-center">
+          <span class="material-symbols-outlined text-zinc-400 text-[16px] absolute left-0 pointer-events-none">search</span>
+          <input id="siteSearchInput" class="bg-transparent font-sans text-xs text-white placeholder:text-zinc-500 pl-6 pr-6 py-1 focus:outline-none w-52 sm:w-56 border-b border-zinc-800 focus:border-zinc-500 transition-colors" placeholder="Jump to crater or terrain..." type="text" autocomplete="off">
+          <button type="button" id="searchClearBtn" class="absolute right-6 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center text-zinc-400 hover:text-white font-mono text-[11px] rounded-full cursor-pointer hidden z-20" title="Clear selection">✕</button>
+          <span class="font-mono text-[9px] text-zinc-500 px-1 py-0.5 bg-zinc-900 border border-zinc-800 ml-1">/</span>
+        </div>
+        <button type="button" id="searchLocationsBtn" class="hidden md:flex items-center gap-1.5 font-mono text-[11px] text-zinc-100 hover:text-white border border-zinc-700 hover:border-brand px-2.5 py-1 rounded-xs cursor-pointer transition-colors shadow-md select-none" style="background-color: #14151b !important; opacity: 1 !important;" title="See already uploaded locations">
+          <span class="material-symbols-outlined text-[15px] text-brand">list</span>
+          <span class="font-medium">Locations</span>
+          <span class="material-symbols-outlined text-[15px] text-zinc-400">arrow_drop_down</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Main Comparison Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+  <main class="flex-1 w-full pt-14 bg-black relative">
     
-    <!-- Section Header Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/80">
-      <div>
-        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight pt-1">
-          Planetary Comparison Studio
-        </h1>
-        <p class="font-sans text-[13px] text-zinc-400 pt-0.5">
-          Cross-body multi-dimensional scientific comparison, rover hardware compatibility, and pre-mission field trial validation.
-        </p>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <button type="button" id="btnExportCompReport" class="px-4 py-2 bg-brand hover:bg-brand-light text-black font-sans text-xs uppercase tracking-wider font-semibold transition-colors rounded-xs shadow-md flex items-center gap-2 cursor-pointer">
-          <span class="material-symbols-outlined text-[16px]">download</span>
-          <span>Export Dossier ↓</span>
-        </button>
-      </div>
+    <!-- Reticle Grid Background -->
+    <div class="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
+      <svg class="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern height="160" id="reticle-grid" patternUnits="userSpaceOnUse" width="160">
+            <path d="M 160 0 L 0 0 0 160" fill="none" stroke="#1f1f23" stroke-width="0.5"></path>
+            <circle cx="80" cy="80" fill="#2d2d32" r="1"></circle>
+          </pattern>
+        </defs>
+        <rect fill="url(#reticle-grid)" height="100%" width="100%"></rect>
+      </svg>
     </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      
+      <!-- Section Header Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2 h-2 rounded-full bg-brand"></span>
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-brand font-semibold">TERRAIN COMPARISON</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight uppercase">
+            Planetary &amp; Earth Analogue Comparison
+          </h1>
+          <p class="font-sans text-[13px] text-zinc-400 pt-0.5">
+            Compare planetary target features with Earth analogue test sites for rover testing and field training.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" id="btnExportCompReport" class="px-4 py-2 bg-brand hover:bg-brand-light text-black font-sans text-xs uppercase tracking-wider font-semibold transition-colors rounded-xs shadow-md flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">download</span>
+            <span>Export Report ↓</span>
+          </button>
+        </div>
+      </div>
 
     <!-- Cross-Comparator Control Bar -->
     <div class="p-4 sm:p-5 bg-[#0a0a0c] border border-zinc-800 rounded-sm shadow-xl">
-      <div class="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] items-center gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] items-start gap-4">
         
         <!-- Target Region (Mars or Moon) -->
-        <div class="p-4 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-2">
+        <div class="p-4 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-3">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-400">TARGET REGION (MOON / MARS)</span>
-            <span id="compSiteABody" class="font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 bg-red-950/80 text-red-400 border border-red-800/80 rounded-xs">MARS</span>
+            <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-400">TARGET PLANETARY REGION</span>
+            <span id="compSiteABody" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">MARS</span>
           </div>
-          <select id="compOriginSelect" class="w-full bg-zinc-900 border border-zinc-700 text-white font-sans text-sm font-semibold py-2 px-3 rounded-xs focus:border-brand focus:outline-none cursor-pointer">
+          <select id="compOriginSelect" class="w-full bg-zinc-900 border border-zinc-700 text-white font-sans text-xs font-semibold py-2 px-3 rounded-xs focus:border-brand focus:outline-none cursor-pointer">
             <!-- Populated dynamically via JS -->
           </select>
-          <div class="flex items-center justify-between pt-1">
-            <span class="font-mono text-[10px] text-zinc-500">Planetary Surface Reference</span>
-            <a id="btnViewTargetGlobe" href="../mars/mars.html" class="font-mono text-[10px] text-brand hover:text-brand-light transition-colors">View on 3D Globe ↗</a>
+          
+          <!-- Target Preview Thumbnail & Details -->
+          <div class="flex gap-3 items-center pt-2 border-t border-zinc-800/60">
+            <div class="w-20 h-16 shrink-0 bg-zinc-900 border border-zinc-800 rounded-xs overflow-hidden">
+              <img id="compTargetThumb" alt="Target Surface Tile" class="w-full h-full object-cover filter contrast-125 hover:scale-105 transition-transform duration-300" src="https://trek.nasa.gov/tiles/Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m/1.0.0/default/default028mm/5/14/22.jpg" onerror="this.onerror=null;this.src='../globe/mars.jpg'">
+            </div>
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <div id="compTargetName" class="font-sans text-[13px] font-semibold text-white truncate">Jezero Crater</div>
+              <div id="compTargetCoords" class="font-mono text-[10px] text-zinc-400 truncate">18.38°N, 77.58°E · Mars</div>
+              <div class="pt-0.5">
+                <a id="btnViewTargetGlobe" href="../mars/mars.html" class="inline-block font-mono text-[10px] text-brand hover:text-brand-light transition-colors">View on Mars Globe ↗</a>
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- VS Badge Indicator -->
-        <div class="flex items-center justify-center">
+        <div class="flex md:flex-col items-center justify-center self-center py-2 md:py-8">
           <div class="w-10 h-10 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center font-mono text-xs text-brand font-bold shadow-inner">
             ⇄
           </div>
         </div>
 
         <!-- Earth Analogue Testbed -->
-        <div class="p-4 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-2">
+        <div class="p-4 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-3">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-400">EARTH ANALOGUE TESTBED</span>
-            <span id="compSiteBBody" class="font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 rounded-xs">EARTH ANALOGUE</span>
+            <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-400">EARTH ANALOGUE</span>
+            <span id="compSiteBBody" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">EARTH</span>
           </div>
-          <select id="compTargetSelect" class="w-full bg-zinc-900 border border-zinc-700 text-white font-sans text-sm font-semibold py-2 px-3 rounded-xs focus:border-brand focus:outline-none cursor-pointer">
+          <select id="compTargetSelect" class="w-full bg-zinc-900 border border-zinc-700 text-white font-sans text-xs font-semibold py-2 px-3 rounded-xs focus:border-brand focus:outline-none cursor-pointer">
             <!-- Populated dynamically via JS -->
           </select>
-          <div class="flex items-center justify-between pt-1">
-            <span class="font-mono text-[10px] text-zinc-500">Terrestrial Validation Site</span>
-            <a id="btnViewAnalogueGlobe" href="../earth/earth.html" class="font-mono text-[10px] text-emerald-400 hover:text-emerald-300 transition-colors">Inspect on Earth Globe ↗</a>
+
+          <!-- Analogue Preview Thumbnail & Details -->
+          <div class="flex gap-3 items-center pt-2 border-t border-zinc-800/60">
+            <div class="w-20 h-16 shrink-0 bg-zinc-900 border border-zinc-800 rounded-xs overflow-hidden">
+              <img id="compAnalogueThumb" alt="Analogue Surface Tile" class="w-full h-full object-cover filter contrast-125 hover:scale-105 transition-transform duration-300" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/6/24/37" onerror="this.onerror=null;this.src='../globe/earth.jpg'">
+            </div>
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <div class="flex items-center justify-between gap-1">
+                <span id="compAnalogueName" class="font-sans text-[13px] font-semibold text-white truncate">Lake Salda, Turkey</span>
+                <span id="compAnalogueScore" class="font-mono text-[10px] font-bold text-brand-light shrink-0">94%</span>
+              </div>
+              <div id="compAnalogueCoords" class="font-mono text-[10px] text-zinc-400 truncate">37.55°N, 29.67°E · Turkey</div>
+              <div class="pt-0.5">
+                <a id="btnViewAnalogueGlobe" href="../earth/earth.html" class="inline-block font-mono text-[10px] text-brand hover:text-brand-light transition-colors">Inspect on Earth Globe ↗</a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -169,114 +215,200 @@
 
     <!-- Quick KPI Matrix Grid -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1">
-        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-wider block">Scenario Fidelity</span>
-        <span id="kpiSimilarityScore" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-400">94%</span>
-        <span id="kpiSimilarityNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Strong Morphological Match</span>
+      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1 hover:border-zinc-700 transition-colors">
+        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-[0.16em] block">Similarity Score</span>
+        <span id="kpiSimilarityScore" class="font-mono text-2xl sm:text-3xl font-bold text-brand">94%</span>
+        <span id="kpiSimilarityNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Strong Overall Match</span>
       </div>
 
-      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1">
-        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-wider block">Atmospheric Delta</span>
+      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1 hover:border-zinc-700 transition-colors">
+        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-[0.16em] block">Pressure Difference</span>
         <span id="kpiPressureDelta" class="font-mono text-2xl sm:text-3xl font-bold text-white">Δ 874 mbar</span>
-        <span id="kpiPressureNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Vacuum / Thin Air Barrier</span>
+        <span id="kpiPressureNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Atmospheric Pressure Gap</span>
       </div>
 
-      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1">
-        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-wider block">Rover Traversability</span>
-        <span id="kpiRoverScore" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-400">92 / 100</span>
-        <span id="kpiRoverNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">High Mobility Validated</span>
+      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1 hover:border-zinc-700 transition-colors">
+        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-[0.16em] block">Rover Compatibility</span>
+        <span id="kpiRoverScore" class="font-mono text-2xl sm:text-3xl font-bold text-white">92 / 100</span>
+        <span id="kpiRoverNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Mobility Validated</span>
       </div>
 
-      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1">
-        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-wider block">Field Test Readiness</span>
+      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1 hover:border-zinc-700 transition-colors">
+        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-[0.16em] block">Testing Suitability</span>
         <span id="kpiTestScore" class="font-mono text-2xl sm:text-3xl font-bold text-brand-light">98%</span>
-        <span id="kpiTestNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Optimal Pre-Mission Simulation</span>
+        <span id="kpiTestNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Recommended Field Testbed</span>
       </div>
     </div>
 
-    <!-- 4 Detailed Scientific Review Sections -->
-    <div class="space-y-6">
+    <!-- Detailed Scientific Review Sections (Retractable Accordions) -->
+    <div class="space-y-4">
 
-      <!-- Section 01: Geomorphological & Mineralogical Alignments -->
-      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
-        <div class="flex items-center gap-3 pb-3 border-b border-zinc-800/80">
-          <span class="font-mono text-xs font-bold px-2 py-0.5 bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 rounded-xs">01</span>
-          <div>
-            <h3 class="font-sans text-[15px] font-semibold text-white">Geomorphological &amp; Mineralogical Alignments</h3>
-            <p class="font-sans text-[12px] text-zinc-400">Shared geomorphological, mineralogical, and terrain alignments for Earth-based mission validation</p>
-          </div>
+      <!-- Section Accordion Control Toolbar -->
+      <div class="flex items-center justify-between pt-1 pb-1">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">DETAILED ANALYSIS SECTIONS</span>
+          <span class="font-mono text-[9px] text-zinc-500 bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded-xs">5 SECTIONS</span>
         </div>
-        <div id="compSimilaritiesList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <!-- Populated via JS -->
+        <button type="button" id="btnToggleAllSections" class="flex items-center gap-1.5 font-mono text-[11px] text-brand hover:text-brand-light transition-colors cursor-pointer bg-transparent border-0 p-0" title="Expand or collapse all comparison sections">
+          <span id="toggleAllIcon" class="material-symbols-outlined text-[16px]">unfold_more</span>
+          <span id="toggleAllSectionsText">Expand All</span>
+        </button>
+      </div>
+
+      <!-- Section 01: Key Similarities -->
+      <section class="bg-[#0a0a0c] border border-zinc-800 rounded-sm overflow-hidden transition-colors hover:border-zinc-700/80" data-accordion-item>
+        <button type="button" class="w-full p-4 sm:p-5 flex items-center justify-between text-left cursor-pointer hover:bg-zinc-900/40 transition-colors select-none focus:outline-none" data-accordion-toggle aria-expanded="true">
+          <div class="flex items-center gap-3 min-w-0 pr-3">
+            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-brand/10 text-brand border border-brand/30 rounded-xs shrink-0">01</span>
+            <div class="min-w-0">
+              <h3 class="font-sans text-[15px] font-semibold text-white">Key Similarities</h3>
+              <p class="font-sans text-[12px] text-zinc-400 hidden sm:block truncate">Shared terrain, soil texture, and slope conditions suitable for field tests</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="badgeSimCount" class="font-mono text-[10px] text-brand bg-brand/10 border border-brand/30 px-2 py-0.5 rounded-xs">Matches</span>
+            <span class="material-symbols-outlined text-zinc-400 text-[20px] transition-transform duration-200 accordion-icon rotate-180">expand_more</span>
+          </div>
+        </button>
+        <div id="compSimilaritiesContainer" class="px-4 pb-5 sm:px-6 sm:pb-6 pt-2 border-t border-zinc-800/80 space-y-3" data-accordion-content>
+          <div id="compSimilaritiesList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Populated via JS -->
+          </div>
+          <div class="pt-3 border-t border-zinc-800/40 flex items-center justify-between text-zinc-500 font-mono text-[11px]">
+            <span class="text-zinc-600 text-[10px]">SECTION 01 · SIMILARITIES</span>
+            <button type="button" class="text-zinc-400 hover:text-brand flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 transition-colors" data-accordion-close>
+              <span class="material-symbols-outlined text-[15px]">expand_less</span>
+              <span>Collapse</span>
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- Section 02: Physical Discrepancies & Engineering Workarounds -->
-      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
-        <div class="flex items-center gap-3 pb-3 border-b border-zinc-800/80">
-          <span class="font-mono text-xs font-bold px-2 py-0.5 bg-amber-950/80 text-amber-400 border border-amber-800/80 rounded-xs">02</span>
-          <div>
-            <h3 class="font-sans text-[15px] font-semibold text-white">Physical Discrepancies &amp; Engineering Workarounds</h3>
-            <p class="font-sans text-[12px] text-zinc-400">Gravity disparity, atmospheric vacuum, thermal extremes, and required test engineering adjustments</p>
+      <!-- Section 02: Differences & Challenges -->
+      <section class="bg-[#0a0a0c] border border-zinc-800 rounded-sm overflow-hidden transition-colors hover:border-zinc-700/80" data-accordion-item>
+        <button type="button" class="w-full p-4 sm:p-5 flex items-center justify-between text-left cursor-pointer hover:bg-zinc-900/40 transition-colors select-none focus:outline-none" data-accordion-toggle aria-expanded="false">
+          <div class="flex items-center gap-3 min-w-0 pr-3">
+            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-amber-950/80 text-amber-400 border border-amber-800/80 rounded-xs shrink-0">02</span>
+            <div class="min-w-0">
+              <h3 class="font-sans text-[15px] font-semibold text-white">Differences &amp; Challenges</h3>
+              <p class="font-sans text-[12px] text-zinc-400 hidden sm:block truncate">Gravity disparity, atmospheric vacuum, and thermal extremes to account for</p>
+            </div>
           </div>
-        </div>
-        <div id="compUnmatchedList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <!-- Populated via JS -->
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="badgeDiffCount" class="font-mono text-[10px] text-amber-400 bg-amber-950/80 border border-amber-800/80 px-2 py-0.5 rounded-xs">Challenges</span>
+            <span class="material-symbols-outlined text-zinc-400 text-[20px] transition-transform duration-200 accordion-icon">expand_more</span>
+          </div>
+        </button>
+        <div id="compUnmatchedContainer" class="px-4 pb-5 sm:px-6 sm:pb-6 pt-2 border-t border-zinc-800/80 space-y-3 hidden" data-accordion-content>
+          <div id="compUnmatchedList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Populated via JS -->
+          </div>
+          <div class="pt-3 border-t border-zinc-800/40 flex items-center justify-between text-zinc-500 font-mono text-[11px]">
+            <span class="text-zinc-600 text-[10px]">SECTION 02 · CHALLENGES</span>
+            <button type="button" class="text-zinc-400 hover:text-brand flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 transition-colors" data-accordion-close>
+              <span class="material-symbols-outlined text-[15px]">expand_less</span>
+              <span>Collapse</span>
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- Section 03: Rover Hardware Compatibility & Traversability -->
-      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
-        <div class="flex items-center gap-3 pb-3 border-b border-zinc-800/80">
-          <span class="font-mono text-xs font-bold px-2 py-0.5 bg-blue-950/80 text-blue-400 border border-blue-800/80 rounded-xs">03</span>
-          <div>
-            <h3 class="font-sans text-[15px] font-semibold text-white">Rover Hardware Compatibility &amp; Traversability</h3>
-            <p class="font-sans text-[12px] text-zinc-400">Wheel grouser traction, obstacle clearance, drawbar pull, and tested robotic architectures</p>
+      <!-- Section 03: Rover Hardware & Mobility -->
+      <section class="bg-[#0a0a0c] border border-zinc-800 rounded-sm overflow-hidden transition-colors hover:border-zinc-700/80" data-accordion-item>
+        <button type="button" class="w-full p-4 sm:p-5 flex items-center justify-between text-left cursor-pointer hover:bg-zinc-900/40 transition-colors select-none focus:outline-none" data-accordion-toggle aria-expanded="false">
+          <div class="flex items-center gap-3 min-w-0 pr-3">
+            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-zinc-900 text-zinc-300 border border-zinc-700 rounded-xs shrink-0">03</span>
+            <div class="min-w-0">
+              <h3 class="font-sans text-[15px] font-semibold text-white">Rover Hardware &amp; Mobility</h3>
+              <p class="font-sans text-[12px] text-zinc-400 hidden sm:block truncate">Traction assessment, chassis stability, and tested exploration platforms</p>
+            </div>
           </div>
-        </div>
-        <div id="compRoverTelemetry">
-          <!-- Populated via JS -->
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="badgeRoverStatus" class="font-mono text-[10px] text-zinc-300 bg-zinc-900 border border-zinc-700 px-2 py-0.5 rounded-xs">Tested Systems</span>
+            <span class="material-symbols-outlined text-zinc-400 text-[20px] transition-transform duration-200 accordion-icon">expand_more</span>
+          </div>
+        </button>
+        <div id="compRoverContainer" class="px-4 pb-5 sm:px-6 sm:pb-6 pt-2 border-t border-zinc-800/80 space-y-3 hidden" data-accordion-content>
+          <div id="compRoverTelemetry">
+            <!-- Populated via JS -->
+          </div>
+          <div class="pt-3 border-t border-zinc-800/40 flex items-center justify-between text-zinc-500 font-mono text-[11px]">
+            <span class="text-zinc-600 text-[10px]">SECTION 03 · HARDWARE &amp; MOBILITY</span>
+            <button type="button" class="text-zinc-400 hover:text-brand flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 transition-colors" data-accordion-close>
+              <span class="material-symbols-outlined text-[15px]">expand_less</span>
+              <span>Collapse</span>
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- Section 04: Pre-Mission Field Protocols -->
-      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
-        <div class="flex items-center gap-3 pb-3 border-b border-zinc-800/80">
-          <span class="font-mono text-xs font-bold px-2 py-0.5 bg-brand/20 text-brand-light border border-brand/40 rounded-xs">04</span>
-          <div>
-            <h3 class="font-sans text-[15px] font-semibold text-white">Pre-Mission Earth Field Experiments &amp; Simulation Protocols</h3>
-            <p class="font-sans text-[12px] text-zinc-400">Actionable terrestrial protocols: core drilling, autonomous route execution, and spectrometer calibration</p>
+      <!-- Section 04: Recommended Field Tests -->
+      <section class="bg-[#0a0a0c] border border-zinc-800 rounded-sm overflow-hidden transition-colors hover:border-zinc-700/80" data-accordion-item>
+        <button type="button" class="w-full p-4 sm:p-5 flex items-center justify-between text-left cursor-pointer hover:bg-zinc-900/40 transition-colors select-none focus:outline-none" data-accordion-toggle aria-expanded="false">
+          <div class="flex items-center gap-3 min-w-0 pr-3">
+            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-brand/20 text-brand-light border border-brand/40 rounded-xs shrink-0">04</span>
+            <div class="min-w-0">
+              <h3 class="font-sans text-[15px] font-semibold text-white">Recommended Field Tests</h3>
+              <p class="font-sans text-[12px] text-zinc-400 hidden sm:block truncate">Actionable field procedures: incline climbing, autonomous navigation, and drilling</p>
+            </div>
           </div>
-        </div>
-        <div id="compMissionExperiments" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <!-- Populated via JS -->
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="badgeTestCount" class="font-mono text-[10px] text-brand-light bg-brand/20 border border-brand/40 px-2 py-0.5 rounded-xs">Procedures</span>
+            <span class="material-symbols-outlined text-zinc-400 text-[20px] transition-transform duration-200 accordion-icon">expand_more</span>
+          </div>
+        </button>
+        <div id="compMissionContainer" class="px-4 pb-5 sm:px-6 sm:pb-6 pt-2 border-t border-zinc-800/80 space-y-3 hidden" data-accordion-content>
+          <div id="compMissionExperiments" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Populated via JS -->
+          </div>
+          <div class="pt-3 border-t border-zinc-800/40 flex items-center justify-between text-zinc-500 font-mono text-[11px]">
+            <span class="text-zinc-600 text-[10px]">SECTION 04 · FIELD TESTS</span>
+            <button type="button" class="text-zinc-400 hover:text-brand flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 transition-colors" data-accordion-close>
+              <span class="material-symbols-outlined text-[15px]">expand_less</span>
+              <span>Collapse</span>
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- Telemetry Cross-Comparison Data Table -->
-      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
-          <div>
-            <h3 class="font-sans text-[15px] font-semibold text-white">Environmental Telemetry Cross-Comparison</h3>
-            <p class="font-sans text-[12px] text-zinc-400">Normalized physical sensor metrics and cross-body delta calculation</p>
+      <!-- Section 05: Environmental Comparison -->
+      <section class="bg-[#0a0a0c] border border-zinc-800 rounded-sm overflow-hidden transition-colors hover:border-zinc-700/80" data-accordion-item>
+        <button type="button" class="w-full p-4 sm:p-5 flex items-center justify-between text-left cursor-pointer hover:bg-zinc-900/40 transition-colors select-none focus:outline-none" data-accordion-toggle aria-expanded="false">
+          <div class="flex items-center gap-3 min-w-0 pr-3">
+            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-brand/10 text-brand border border-brand/30 rounded-xs shrink-0">05</span>
+            <div class="min-w-0">
+              <h3 class="font-sans text-[15px] font-semibold text-white">Environmental Comparison</h3>
+              <p class="font-sans text-[12px] text-zinc-400 hidden sm:block truncate">Direct side-by-side comparison of physical surface metrics</p>
+            </div>
           </div>
-          <span class="font-mono text-[10px] text-zinc-500 uppercase">Dual-Subspace Telemetry</span>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-zinc-800 font-mono text-[10px] uppercase text-zinc-400 tracking-wider">
-                <th class="py-2.5 px-3">Parameter</th>
-                <th class="py-2.5 px-3">Target Value</th>
-                <th class="py-2.5 px-3">Earth Analogue Value</th>
-                <th class="py-2.5 px-3">Environmental Delta (Δ)</th>
-              </tr>
-            </thead>
-            <tbody id="telemetryTableBody">
-              <!-- Populated via JS -->
-            </tbody>
-          </table>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="badgeParamCount" class="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded-xs">6 Metrics</span>
+            <span class="material-symbols-outlined text-zinc-400 text-[20px] transition-transform duration-200 accordion-icon">expand_more</span>
+          </div>
+        </button>
+        <div id="compTelemetryContainer" class="px-4 pb-5 sm:px-6 sm:pb-6 pt-2 border-t border-zinc-800/80 space-y-3 hidden" data-accordion-content>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-zinc-800 bg-zinc-950 font-mono text-[10px] uppercase text-zinc-400 tracking-wider">
+                  <th class="py-2.5 px-4">Parameter</th>
+                  <th class="py-2.5 px-4">Target Value</th>
+                  <th class="py-2.5 px-4">Earth Analogue Value</th>
+                  <th class="py-2.5 px-4">Difference (Δ)</th>
+                </tr>
+              </thead>
+              <tbody id="telemetryTableBody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+          <div class="pt-3 border-t border-zinc-800/40 flex items-center justify-between text-zinc-500 font-mono text-[11px]">
+            <span class="text-zinc-600 text-[10px]">SECTION 05 · ENVIRONMENTAL METRICS</span>
+            <button type="button" class="text-zinc-400 hover:text-brand flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0 transition-colors" data-accordion-close>
+              <span class="material-symbols-outlined text-[15px]">expand_less</span>
+              <span>Collapse</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -285,10 +417,10 @@
   </main>
 
   <!-- Footer -->
-  <footer class="w-full bg-[#0a0a0c] border-t border-zinc-800/80 py-4 mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-zinc-500">
-      <div>NASA Trek &amp; ESRI Integrated</div>
-      <div>Dual-Subspace k-NN Matching · Empirical Pre-Mission Validation Engine</div>
+  <footer class="w-full bg-black/90 backdrop-blur-md border-t border-zinc-800 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-zinc-500">
+      <div>ARGAL · Planetary Terrain Analogue Explorer</div>
+      <div>NASA Trek &amp; USGS Elevation Integration</div>
     </div>
   </footer>
 

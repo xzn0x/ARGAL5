@@ -75,9 +75,18 @@
   // Generate satellite imagery tile URL for any site or location
   function getSiteImageUrl(site) {
     if (!site) return '';
-    const body = (site.body || currentBody || 'mars').toLowerCase();
-    const lat = site.lat;
-    const lon = site.lon;
+    let body = (site.body || '').toLowerCase();
+    if (!body || body === 'comparison' || body === 'rankings') {
+      const allE = (window.ARGAL_SITES && window.ARGAL_SITES.earth) || [];
+      const allM = (window.ARGAL_SITES && window.ARGAL_SITES.moon) || [];
+      if (allE.some(s => s.name === site.name)) body = 'earth';
+      else if (allM.some(s => s.name === site.name)) body = 'moon';
+      else if (currentBody === 'earth' || currentBody === 'moon' || currentBody === 'mars') body = currentBody;
+      else body = 'mars';
+    }
+
+    const lat = Number(site.lat) || 0;
+    const lon = Number(site.lon) || 0;
 
     if (body === 'earth') {
       const tile = degToTileXY(lat, lon, 6);
@@ -1443,36 +1452,95 @@
           ${moonSites.map(s => `<option value="moon|${s.name}" ${activeTarget.name === s.name && activeTarget.body === 'moon' ? 'selected' : ''}>${s.name} (Moon)</option>`).join('')}
         </optgroup>
       `;
+      originSelect.value = `${activeTarget.body || 'mars'}|${activeTarget.name}`;
     }
 
     function populateTargetSelect() {
       if (!targetSelect) return;
+      if (!matches.some(m => m.name === activeAnalogue.name)) {
+        matches.unshift(activeAnalogue);
+      }
       targetSelect.innerHTML = matches.map(e => `
         <option value="${e.name}" ${activeAnalogue.name === e.name ? 'selected' : ''}>${e.name} (${e.score || 75}% Match)</option>
       `).join('');
+      targetSelect.value = activeAnalogue.name;
     }
 
     function renderComparisonView() {
-      const isMars = (activeTarget.body || 'mars') === 'mars';
       if (siteABody) {
-        siteABody.textContent = isMars ? 'MARS' : 'MOON';
-        siteABody.className = isMars
-          ? 'font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 bg-red-950/80 text-red-400 border border-red-800/80 rounded-xs'
-          : 'font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 bg-zinc-800 text-zinc-200 border border-zinc-600 rounded-xs';
+        siteABody.textContent = (activeTarget.body || 'mars').toUpperCase();
+        siteABody.className = 'font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium';
       }
-      if (siteBBody) siteBBody.textContent = 'EARTH ANALOGUE';
+      if (siteBBody) {
+        siteBBody.textContent = 'EARTH';
+        siteBBody.className = 'font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium';
+      }
 
-      const btnViewTargetGlobe = document.getElementById('btnViewTargetGlobe');
-      if (btnViewTargetGlobe) {
-        btnViewTargetGlobe.href = `../${activeTarget.body}/${activeTarget.body}.html?site=${encodeURIComponent(activeTarget.name)}`;
+      // Update Target Preview Card (Image, Name, Coords, 3D Globe Link)
+      const targetThumb = document.getElementById('compTargetThumb');
+      const targetNameEl = document.getElementById('compTargetName');
+      const targetCoordsEl = document.getElementById('compTargetCoords');
+      const targetFallback = activeTarget.body === 'moon' ? '../globe/moon.jpg' : '../globe/mars.jpg';
+
+      if (targetThumb) {
+        targetThumb.src = getSiteImageUrl(activeTarget);
+        targetThumb.alt = `${activeTarget.name} Surface Tile`;
+        targetThumb.onerror = function() {
+          this.onerror = null;
+          this.src = targetFallback;
+        };
       }
-      const btnViewAnalogueGlobe = document.getElementById('btnViewAnalogueGlobe');
-      if (btnViewAnalogueGlobe) {
-        btnViewAnalogueGlobe.href = `../earth/earth.html?site=${encodeURIComponent(activeAnalogue.name)}&target=${activeTarget.body}`;
+      if (targetNameEl) {
+        targetNameEl.textContent = activeTarget.name;
+      }
+      if (targetCoordsEl) {
+        const tLat = activeTarget.lat !== undefined ? `${Math.abs(activeTarget.lat).toFixed(2)}°${activeTarget.lat >= 0 ? 'N' : 'S'}` : '';
+        const tLon = activeTarget.lon !== undefined ? `${Math.abs(activeTarget.lon).toFixed(2)}°${activeTarget.lon >= 0 ? 'E' : 'W'}` : '';
+        const tBodyName = (activeTarget.body || 'mars').charAt(0).toUpperCase() + (activeTarget.body || 'mars').slice(1);
+        targetCoordsEl.textContent = (tLat && tLon) ? `${tLat}, ${tLon} · ${tBodyName}` : (activeTarget.coords || `0.00°N, 0.00°E · ${tBodyName}`);
       }
 
       const matchObj = matches.find(m => m.name === activeAnalogue.name);
       const score = matchObj ? matchObj.score : (activeAnalogue.score || 84);
+
+      // Update Analogue Preview Card (Image, Name, Score, Coords, Earth Globe Link)
+      const analogueThumb = document.getElementById('compAnalogueThumb');
+      const analogueNameEl = document.getElementById('compAnalogueName');
+      const analogueCoordsEl = document.getElementById('compAnalogueCoords');
+      const analogueScoreEl = document.getElementById('compAnalogueScore');
+
+      if (analogueThumb) {
+        analogueThumb.src = getSiteImageUrl(activeAnalogue);
+        analogueThumb.alt = `${activeAnalogue.name} Surface Tile`;
+        analogueThumb.onerror = function() {
+          this.onerror = null;
+          this.src = '../globe/earth.jpg';
+        };
+      }
+      if (analogueNameEl) {
+        analogueNameEl.textContent = activeAnalogue.name;
+      }
+      if (analogueScoreEl) {
+        analogueScoreEl.textContent = `${score}%`;
+      }
+      if (analogueCoordsEl) {
+        const aLat = activeAnalogue.lat !== undefined ? `${Math.abs(activeAnalogue.lat).toFixed(2)}°${activeAnalogue.lat >= 0 ? 'N' : 'S'}` : '';
+        const aLon = activeAnalogue.lon !== undefined ? `${Math.abs(activeAnalogue.lon).toFixed(2)}°${activeAnalogue.lon >= 0 ? 'E' : 'W'}` : '';
+        const aCountry = activeAnalogue.country || (activeAnalogue.name.includes(',') ? activeAnalogue.name.split(',')[1].trim() : 'Earth');
+        analogueCoordsEl.textContent = (aLat && aLon) ? `${aLat}, ${aLon} · ${aCountry}` : (activeAnalogue.coords || `0.00°N, 0.00°E · ${aCountry}`);
+      }
+
+      const btnViewTargetGlobe = document.getElementById('btnViewTargetGlobe');
+      if (btnViewTargetGlobe) {
+        const tBody = activeTarget.body || 'mars';
+        btnViewTargetGlobe.href = `../${tBody}/${tBody}.html?site=${encodeURIComponent(activeTarget.name)}`;
+        btnViewTargetGlobe.textContent = `View on ${tBody.charAt(0).toUpperCase() + tBody.slice(1)} Globe ↗`;
+      }
+      const btnViewAnalogueGlobe = document.getElementById('btnViewAnalogueGlobe');
+      if (btnViewAnalogueGlobe) {
+        btnViewAnalogueGlobe.href = `../earth/earth.html?site=${encodeURIComponent(activeAnalogue.name)}&target=${activeTarget.body || 'mars'}`;
+        btnViewAnalogueGlobe.textContent = 'Inspect on Earth Globe ↗';
+      }
 
       const compData = window.getEarthAnalogueComparison
         ? window.getEarthAnalogueComparison(activeTarget, activeAnalogue, score, 0)
@@ -1500,16 +1568,23 @@
         const kpiTestNote = document.getElementById('kpiTestNote');
         const testScore = Math.min(98, Math.max(70, compData.match_score + 4));
         if (kpiTest) kpiTest.textContent = `${testScore}%`;
-        if (kpiTestNote) kpiTestNote.textContent = 'Pre-Mission Simulation Fidelity';
+        if (kpiTestNote) kpiTestNote.textContent = 'Recommended Field Testbed';
 
         const simList = document.getElementById('compSimilaritiesList');
         const similarities = compData.similarities || compData.detailed_comparison?.similarities || [];
+        const badgeSim = document.getElementById('badgeSimCount');
+        if (badgeSim) {
+          badgeSim.textContent = `${similarities.length} Match${similarities.length === 1 ? '' : 'es'}`;
+        }
         if (simList) {
           simList.innerHTML = similarities.map(s => `
             <div class="p-4 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-1.5 hover:border-zinc-700 transition-colors">
               <div class="flex items-center justify-between">
-                <h4 class="font-sans text-[14px] font-semibold text-white">${s.category || s.title}</h4>
-                <span class="font-mono text-[9px] uppercase px-1.5 py-0.5 bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 rounded-xs">Aligned</span>
+                <h4 class="font-sans text-[14px] font-semibold text-white flex items-center gap-2">
+                  <span class="text-brand text-[10px]">●</span>
+                  <span>${s.category || s.title}</span>
+                </h4>
+                <span class="font-mono text-[9px] uppercase px-2 py-0.5 bg-brand/10 text-brand border border-brand/30 rounded-xs font-medium">Match</span>
               </div>
               <p class="font-sans text-[12px] text-zinc-300 leading-relaxed">${s.description || s.desc}</p>
             </div>
@@ -1518,47 +1593,58 @@
 
         const unmatchList = document.getElementById('compUnmatchedList');
         const unmatched = compData.unmatched || compData.detailed_comparison?.unmatched || [];
+        const badgeDiff = document.getElementById('badgeDiffCount');
+        if (badgeDiff) {
+          badgeDiff.textContent = `${unmatched.length} Challenge${unmatched.length === 1 ? '' : 's'}`;
+        }
         if (unmatchList) {
           unmatchList.innerHTML = unmatched.map(u => `
             <div class="p-4 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-2 hover:border-zinc-700 transition-colors">
               <div class="flex items-center justify-between">
-                <h4 class="font-sans text-[14px] font-semibold text-amber-200">${u.challenge || u.category || u.title}</h4>
-                <span class="font-mono text-[9px] uppercase px-1.5 py-0.5 bg-amber-950/80 text-amber-400 border border-amber-800/80 rounded-xs">Discrepancy</span>
+                <h4 class="font-sans text-[14px] font-semibold text-white flex items-center gap-2">
+                  <span class="text-amber-500 text-[10px]">▲</span>
+                  <span>${u.challenge || u.category || u.title}</span>
+                </h4>
+                <span class="font-mono text-[9px] uppercase px-2 py-0.5 bg-amber-950/80 text-amber-400 border border-amber-800/80 rounded-xs font-medium">${u.severity || 'Challenge'}</span>
               </div>
-              <p class="font-sans text-[12px] text-zinc-300 leading-relaxed"><strong class="text-zinc-200">Environmental Impact:</strong> ${u.impact || u.desc}</p>
-              ${u.workaround ? `<div class="p-2.5 bg-brand/10 border-l-2 border-brand font-sans text-[11px] text-brand-light leading-snug"><strong class="text-brand">Engineering Workaround:</strong> ${u.workaround}</div>` : ''}
+              <p class="font-sans text-[12px] text-zinc-300 leading-relaxed">${u.desc || u.impact}</p>
+              ${u.workaround ? `<div class="p-2.5 bg-brand/10 border-l-2 border-brand font-sans text-[11px] text-brand-light leading-snug"><strong class="text-brand">Testing Workaround:</strong> ${u.workaround}</div>` : ''}
             </div>
           `).join('');
         }
 
         const roverBox = document.getElementById('compRoverTelemetry');
         const rover = compData.rover_compatibility || compData.detailed_comparison?.rover_compatibility || {};
+        const badgeRover = document.getElementById('badgeRoverStatus');
+        if (badgeRover) {
+          badgeRover.textContent = rover.status || 'Tested Systems';
+        }
         if (roverBox) {
-          const subs = rover.subsystems_tested || ['Wheel traction', 'Autonomous visual odometry', 'Core drill caching'];
+          const subs = rover.subsystems_tested || ['Wheel traction', 'Autonomous visual navigation', 'Rock core drilling'];
           const rovers = rover.compatible_rovers || ['Perseverance / Curiosity class', 'ExoMars Rosalind Franklin'];
           roverBox.innerHTML = `
             <div class="p-5 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-3 border-b border-zinc-800/60">
                 <div>
-                  <span class="font-mono text-[10px] uppercase text-zinc-400 block mb-1">Terrain &amp; Mobility Assessment:</span>
-                  <p class="font-sans text-[13px] text-zinc-200 leading-relaxed">${rover.status || 'High Compatibility'} — ${rover.terrain_type || 'Basaltic bedrock & sand ripples'}</p>
+                  <span class="font-mono text-[10px] uppercase text-zinc-400 block mb-1 tracking-[0.16em]">Terrain &amp; Traction:</span>
+                  <p class="font-sans text-[13px] text-zinc-200 leading-relaxed"><strong class="text-brand font-medium">${rover.status || 'High Compatibility'}</strong> — ${rover.terrain_type || 'Basaltic bedrock & sand ripples'}</p>
                 </div>
                 <div>
-                  <span class="font-mono text-[10px] uppercase text-zinc-400 block mb-1">Recommended Chassis Architecture:</span>
+                  <span class="font-mono text-[10px] uppercase text-zinc-400 block mb-1 tracking-[0.16em]">Recommended Chassis:</span>
                   <p class="font-sans text-[13px] text-zinc-200 leading-relaxed">${rover.chassis_recommendation || '6-wheel Rocker-Bogie with titanium suspension'}</p>
                 </div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <span class="font-mono text-[10px] uppercase text-zinc-400 block mb-2">Validated Subsystems:</span>
+                  <span class="font-mono text-[10px] uppercase text-zinc-400 block mb-2 tracking-[0.16em]">Tested Systems:</span>
                   <div class="flex flex-wrap gap-1.5">
                     ${subs.map(s => `<span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700/60 text-zinc-300 font-mono text-[11px] rounded-xs">${s}</span>`).join('')}
                   </div>
                 </div>
                 <div>
-                  <span class="font-mono text-[10px] uppercase text-zinc-400 block mb-2">Tested Flight Architectures:</span>
+                  <span class="font-mono text-[10px] uppercase text-zinc-400 block mb-2 tracking-[0.16em]">Compatible Rovers:</span>
                   <div class="flex flex-wrap gap-1.5">
-                    ${rovers.map(r => `<span class="px-2 py-0.5 bg-brand/10 border border-brand/30 text-brand-light font-mono text-[11px] rounded-xs">${r}</span>`).join('')}
+                    ${rovers.map(r => `<span class="px-2 py-0.5 bg-brand/10 border border-brand/30 text-brand-light font-mono text-[11px] rounded-xs font-medium">${r}</span>`).join('')}
                   </div>
                 </div>
               </div>
@@ -1568,19 +1654,23 @@
 
         const expBox = document.getElementById('compMissionExperiments');
         const protocols = compData.mission_protocols || compData.detailed_comparison?.pre_mission_experiments?.protocols || [];
+        const badgeTest = document.getElementById('badgeTestCount');
+        if (badgeTest) {
+          badgeTest.textContent = `${protocols.length} Procedure${protocols.length === 1 ? '' : 's'}`;
+        }
         if (expBox) {
           expBox.innerHTML = protocols.map((p, idx) => `
             <div class="p-4 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-2 hover:border-zinc-700 transition-colors">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                  <span class="font-mono text-[11px] font-bold text-brand">P-0${idx + 1}</span>
+                  <span class="font-mono text-[11px] font-bold text-brand">Test 0${idx + 1}</span>
                   <h4 class="font-sans text-[14px] font-semibold text-white">${p.title}</h4>
                 </div>
-                <span class="font-mono text-[9px] uppercase px-1.5 py-0.5 bg-blue-950/80 text-blue-300 border border-blue-800/80 rounded-xs">Flight Protocol</span>
+                <span class="font-mono text-[9px] uppercase px-2 py-0.5 bg-zinc-900 text-zinc-300 border border-zinc-700 rounded-xs font-medium">Field Test</span>
               </div>
-              <p class="font-sans text-[12px] text-zinc-300 leading-relaxed"><strong class="text-zinc-200">Objective &amp; Method:</strong> ${p.method || p.desc || p.objective}</p>
-              ${p.expected_outcome ? `<p class="font-sans text-[11px] text-zinc-400 leading-relaxed"><strong class="text-zinc-300">Expected Outcome:</strong> ${p.expected_outcome}</p>` : ''}
-              ${p.flight_relevance ? `<p class="font-sans text-[11px] text-emerald-300/90 leading-relaxed"><strong class="text-emerald-400">Flight Certification:</strong> ${p.flight_relevance}</p>` : ''}
+              <p class="font-sans text-[12px] text-zinc-300 leading-relaxed"><strong class="text-zinc-200">Procedure:</strong> ${p.method || p.desc || p.objective}</p>
+              ${p.expected_outcome ? `<p class="font-sans text-[11px] text-zinc-400 leading-relaxed"><strong class="text-zinc-300">Expected Result:</strong> ${p.expected_outcome}</p>` : ''}
+              ${p.flight_relevance ? `<p class="font-sans text-[11px] text-brand-light leading-relaxed"><strong class="text-brand">Validates:</strong> ${p.flight_relevance}</p>` : ''}
             </div>
           `).join('');
         }
@@ -1602,6 +1692,11 @@
         { key: 'uv', label: 'Solar / UV Flux', unit: 'W/m²' }
       ];
 
+      const badgeParam = document.getElementById('badgeParamCount');
+      if (badgeParam) {
+        badgeParam.textContent = `${feats.length} Metrics`;
+      }
+
       const tF = t.features || {};
       const aF = a.features || {};
 
@@ -1610,11 +1705,14 @@
         const aVal = aF[f.key] !== undefined ? aF[f.key] : '--';
         const delta = (typeof tVal === 'number' && typeof aVal === 'number') ? Math.abs(tVal - aVal).toFixed(1) : '--';
         return `
-          <tr class="border-b border-zinc-800/60 font-mono text-[12px]">
-            <td class="py-2.5 px-3 text-zinc-400 font-sans font-medium">${f.label}</td>
-            <td class="py-2.5 px-3 text-white">${tVal} ${f.unit}</td>
-            <td class="py-2.5 px-3 text-white">${aVal} ${f.unit}</td>
-            <td class="py-2.5 px-3 text-brand-light">Δ ${delta} ${f.unit}</td>
+          <tr class="border-b border-zinc-800/60 font-mono text-[12px] hover:bg-zinc-900/40 transition-colors">
+            <td class="py-3 px-4 text-zinc-300 font-sans font-medium flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand"></span>
+              <span>${f.label}</span>
+            </td>
+            <td class="py-3 px-4 text-white font-mono">${tVal} <span class="text-zinc-500 text-[10px]">${f.unit}</span></td>
+            <td class="py-3 px-4 text-white font-mono">${aVal} <span class="text-zinc-500 text-[10px]">${f.unit}</span></td>
+            <td class="py-3 px-4 font-mono font-bold text-brand">Δ ${delta} <span class="text-brand-light/70 text-[10px]">${f.unit}</span></td>
           </tr>
         `;
       }).join('');
@@ -1626,12 +1724,12 @@
         const [body, name] = e.target.value.split('|');
         const found = getSites(body).find(s => s.name === name) || (activeTarget && activeTarget.name === name ? activeTarget : null);
         if (found) {
-          activeTarget = found;
+          activeTarget = { ...found, body: body || found.body || 'mars' };
           matches = window.computeLocalMatches ? window.computeLocalMatches(activeTarget) : earthSites;
           activeAnalogue = matches[0] || earthSites[0];
           populateTargetSelect();
           renderComparisonView();
-          setUrlParam('target', `${body}|${encodeURIComponent(activeTarget.name)}`);
+          setUrlParam('target', `${activeTarget.body}|${encodeURIComponent(activeTarget.name)}`);
           setUrlParam('site', encodeURIComponent(activeAnalogue.name));
           try {
             sessionStorage.setItem('argal_selected_target', JSON.stringify(activeTarget));
@@ -1646,7 +1744,7 @@
       targetSelect.addEventListener('change', (e) => {
         const found = matches.find(s => s.name === e.target.value) || earthSites.find(s => s.name === e.target.value);
         if (found) {
-          activeAnalogue = found;
+          activeAnalogue = { ...found, body: 'earth' };
           renderComparisonView();
           setUrlParam('site', encodeURIComponent(activeAnalogue.name));
           try {
@@ -1663,6 +1761,112 @@
       });
     }
 
+    initSearchBar('comparison', (selectedSite) => {
+      if (!selectedSite) return;
+      if (selectedSite.body === 'earth') {
+        activeAnalogue = selectedSite;
+        populateTargetSelect();
+        renderComparisonView();
+        setUrlParam('site', encodeURIComponent(activeAnalogue.name));
+        try { sessionStorage.setItem('argal_selected_analogue', JSON.stringify(activeAnalogue)); } catch(e) {}
+      } else {
+        // Mars or Moon
+        activeTarget = selectedSite;
+        matches = window.computeLocalMatches ? window.computeLocalMatches(activeTarget) : earthSites;
+        activeAnalogue = matches[0] || earthSites[0];
+        populateOriginSelect();
+        populateTargetSelect();
+        renderComparisonView();
+        setUrlParam('target', `${activeTarget.body}|${encodeURIComponent(activeTarget.name)}`);
+        setUrlParam('site', encodeURIComponent(activeAnalogue.name));
+        try {
+          sessionStorage.setItem('argal_selected_target', JSON.stringify(activeTarget));
+          sessionStorage.setItem('argal_selected_analogue', JSON.stringify(activeAnalogue));
+        } catch(e) {}
+      }
+    });
+
+    function initAccordions() {
+      const accordionItems = document.querySelectorAll('[data-accordion-item]');
+      const btnToggleAll = document.getElementById('btnToggleAllSections');
+      const toggleAllText = document.getElementById('toggleAllSectionsText');
+      const toggleAllIcon = document.getElementById('toggleAllIcon');
+
+      function updateToggleAllState() {
+        if (!btnToggleAll || !toggleAllText) return;
+        const total = accordionItems.length;
+        if (total === 0) return;
+        const openCount = document.querySelectorAll('[data-accordion-item] [data-accordion-content]:not(.hidden)').length;
+        if (openCount === total) {
+          toggleAllText.textContent = 'Collapse All';
+          if (toggleAllIcon) toggleAllIcon.textContent = 'unfold_less';
+        } else {
+          toggleAllText.textContent = 'Expand All';
+          if (toggleAllIcon) toggleAllIcon.textContent = 'unfold_more';
+        }
+      }
+
+      function setItemExpanded(item, expand) {
+        const toggleBtn = item.querySelector('[data-accordion-toggle]');
+        const content = item.querySelector('[data-accordion-content]');
+        const icon = item.querySelector('.accordion-icon');
+        if (!content) return;
+
+        if (expand) {
+          content.classList.remove('hidden');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+          if (icon) icon.classList.add('rotate-180');
+        } else {
+          content.classList.add('hidden');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+          if (icon) icon.classList.remove('rotate-180');
+        }
+      }
+
+      accordionItems.forEach(item => {
+        const toggleBtn = item.querySelector('[data-accordion-toggle]');
+        const content = item.querySelector('[data-accordion-content]');
+        const closeBtn = item.querySelector('[data-accordion-close]');
+
+        if (toggleBtn && content) {
+          toggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const isOpen = !content.classList.contains('hidden');
+            setItemExpanded(item, !isOpen);
+            updateToggleAllState();
+          });
+        }
+
+        if (closeBtn) {
+          closeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            setItemExpanded(item, false);
+            updateToggleAllState();
+            try {
+              item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (err) {}
+          });
+        }
+      });
+
+      if (btnToggleAll) {
+        btnToggleAll.addEventListener('click', (e) => {
+          e.preventDefault();
+          const openCount = document.querySelectorAll('[data-accordion-item] [data-accordion-content]:not(.hidden)').length;
+          const shouldExpandAll = openCount < accordionItems.length;
+
+          accordionItems.forEach(item => {
+            setItemExpanded(item, shouldExpandAll);
+          });
+
+          updateToggleAllState();
+        });
+      }
+
+      updateToggleAllState();
+    }
+
+    initAccordions();
     renderComparisonView();
   }
 
@@ -1713,7 +1917,10 @@
 
     function renderTable() {
       if (targetIndicator) {
-        targetIndicator.textContent = `Active Reference Target: ${activeTarget.name} (${activeTarget.body.toUpperCase()})`;
+        targetIndicator.innerHTML = `
+          <span class="text-brand">●</span>
+          <span>Target: <strong class="text-white">${activeTarget.name}</strong> <span class="text-brand font-semibold">(${(activeTarget.body || 'mars').toUpperCase()})</span></span>
+        `;
       }
 
       const matches = window.computeLocalMatches ? window.computeLocalMatches(activeTarget) : earthSites;
@@ -1725,7 +1932,7 @@
         if (activeFilter === 'med' && (score < 60 || score >= 70)) return false;
         if (searchQuery) {
           const q = searchQuery.toLowerCase();
-          return m.name.toLowerCase().includes(q) || (m.desc && m.desc.toLowerCase().includes(q)) || (m.dimension && m.dimension.toLowerCase().includes(q));
+          return m.name.toLowerCase().includes(q) || (m.desc && m.desc.toLowerCase().includes(q));
         }
         return true;
       });
@@ -1735,7 +1942,7 @@
       if (filtered.length === 0) {
         tableBody.innerHTML = `
           <tr>
-            <td colspan="7" class="py-8 text-center text-zinc-500 font-mono text-xs">
+            <td colspan="4" class="py-8 text-center text-zinc-500 font-mono text-xs">
               No Earth analogues found matching the current filter criteria.
             </td>
           </tr>
@@ -1745,56 +1952,26 @@
 
       tableBody.innerHTML = filtered.map((m, idx) => {
         const score = m.score || 75;
-        const terrainScore = m.terrain_score || Math.min(99, score + 2);
-        const telemetryScore = m.telemetry_score || Math.max(50, score - 8);
-
-        let badgeBg = 'bg-amber-950/80 text-amber-400 border-amber-800/80';
-        if (score >= 80) badgeBg = 'bg-emerald-950/80 text-emerald-400 border-emerald-800/80';
-        else if (score >= 70) badgeBg = 'bg-cyan-950/80 text-cyan-400 border-cyan-800/80';
-
-        const latStr = `${Math.abs(m.lat).toFixed(1)}°${m.lat >= 0 ? 'N' : 'S'}`;
-        const lonStr = `${Math.abs(m.lon).toFixed(1)}°${m.lon >= 0 ? 'E' : 'W'}`;
-
-        const dimension = m.dimension || (window.ANALOGUE_PRIMARY_DIMENSIONS && window.ANALOGUE_PRIMARY_DIMENSIONS[m.name]) || 'Terrestrial Surface Analogue';
+        const locationStr = m.country || (m.name.includes(',') ? m.name.split(',')[1].trim() : 'Earth Site');
 
         return `
           <tr class="border-b border-zinc-800/60 hover:bg-zinc-900/40 transition-colors">
             <td class="py-3 px-4 font-mono font-bold text-brand">#${idx + 1}</td>
             <td class="py-3 px-4">
               <div class="font-sans font-semibold text-white text-[13px]">${m.name}</div>
-              <div class="font-mono text-[10px] text-zinc-400">${m.ref_code || 'TER'} · Earth</div>
+              <div class="font-mono text-[10px] text-zinc-400">${locationStr}</div>
             </td>
-            <td class="py-3 px-4 font-mono text-zinc-400 text-[11px]">${latStr}, ${lonStr}</td>
             <td class="py-3 px-4">
-              <span class="inline-block px-2.5 py-0.5 font-mono text-xs font-bold rounded-xs border ${badgeBg}">
+              <span class="inline-block px-2.5 py-0.5 font-mono text-xs font-bold rounded-xs border ${score >= 80 ? 'bg-brand/10 text-brand border-brand/30' : 'bg-zinc-900 text-zinc-300 border-zinc-700'}">
                 ${score}%
               </span>
             </td>
-            <td class="py-3 px-4">
-              <div class="space-y-1 w-28">
-                <div class="flex justify-between font-mono text-[9px] text-zinc-400">
-                  <span>TERRAIN</span>
-                  <span class="text-white font-bold">${terrainScore}%</span>
-                </div>
-                <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
-                  <div class="bg-emerald-500 h-full" style="width: ${terrainScore}%;"></div>
-                </div>
-                <div class="flex justify-between font-mono text-[9px] text-zinc-400">
-                  <span>TELEMETRY</span>
-                  <span class="text-white font-bold">${telemetryScore}%</span>
-                </div>
-                <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
-                  <div class="bg-blue-500 h-full" style="width: ${telemetryScore}%;"></div>
-                </div>
-              </div>
-            </td>
-            <td class="py-3 px-4 font-sans text-zinc-200 text-[12px] font-medium">${dimension}</td>
-            <td class="py-3 px-4">
-              <div class="flex items-center gap-2">
-                <a href="../earth/earth.html?site=${encodeURIComponent(m.name)}&target=${activeTarget.body}" class="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-white font-mono text-[10px] rounded-xs border border-zinc-700 transition-colors whitespace-nowrap">
+            <td class="py-3 px-4 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <a href="../earth/earth.html?site=${encodeURIComponent(m.name)}&target=${activeTarget.body}" class="px-2.5 py-1 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white font-mono text-[10px] rounded-xs border border-zinc-800 hover:border-zinc-700 transition-colors whitespace-nowrap">
                   Inspect on Earth ↗
                 </a>
-                <a href="../comparison/comparison.html?target=${activeTarget.body}|${encodeURIComponent(activeTarget.name)}&site=${encodeURIComponent(m.name)}" class="px-2.5 py-1 bg-brand/20 hover:bg-brand/30 text-brand-light font-mono text-[10px] rounded-xs border border-brand/40 transition-colors whitespace-nowrap">
+                <a href="../comparison/comparison.html?target=${activeTarget.body}|${encodeURIComponent(activeTarget.name)}&site=${encodeURIComponent(m.name)}" class="px-2.5 py-1 bg-brand/10 hover:bg-brand/20 text-brand hover:text-brand-light font-mono text-[10px] rounded-xs border border-brand/30 hover:border-brand/60 transition-colors whitespace-nowrap font-medium">
                   Compare ⇄
                 </a>
               </div>
@@ -1837,6 +2014,26 @@
         renderTable();
       });
     }
+
+    initSearchBar('rankings', (selectedSite) => {
+      if (!selectedSite) {
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        renderTable();
+        return;
+      }
+      if (selectedSite.body === 'earth') {
+        searchQuery = selectedSite.name;
+        if (searchInput) searchInput.value = selectedSite.name;
+        renderTable();
+      } else {
+        activeTarget = selectedSite;
+        populateTargetSelect();
+        setUrlParam('target', `${activeTarget.body}|${encodeURIComponent(activeTarget.name)}`);
+        try { sessionStorage.setItem('argal_selected_target', JSON.stringify(activeTarget)); } catch(e) {}
+        renderTable();
+      }
+    });
 
     renderTable();
   }
