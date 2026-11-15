@@ -24,7 +24,7 @@
   let map2DLandmarksLayer = null;
   let map2DSelectedMarker = null;
   let currentObservationMode = '3d'; // '3d' | '2d'
-  let currentLayerType = currentBody === 'earth' ? 'topo' : 'visible';
+  let currentLayerType = 'visible';  // 'visible' | 'topo'
 
   // Read URL query parameters and local storage
   function getUrlParam(key) {
@@ -33,32 +33,13 @@
   }
 
   function setUrlParam(key, val) {
-    const url = new URL(window.location);
+    const url = new URL(window.location.href || window.location);
     if (val === null || val === undefined) {
       url.searchParams.delete(key);
     } else {
       url.searchParams.set(key, val);
     }
     window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''));
-  }
-
-  // Live UTC Clock
-  function initClock() {
-    const clock = document.getElementById('utcClock');
-    if (!clock) return;
-
-    function update() {
-      const now = new Date();
-      const y = now.getUTCFullYear();
-      const m = String(now.getUTCMonth() + 1).padStart(2, '0');
-      const d = String(now.getUTCDate()).padStart(2, '0');
-      const hh = String(now.getUTCHours()).padStart(2, '0');
-      const mm = String(now.getUTCMinutes()).padStart(2, '0');
-      const ss = String(now.getUTCSeconds()).padStart(2, '0');
-      clock.textContent = `UTC ${y}-${m}-${d} ${hh}:${mm}:${ss}`;
-    }
-    update();
-    setInterval(update, 1000);
   }
 
   // Determine initial body or page type from current pathname
@@ -424,6 +405,54 @@
     }
   }
 
+  // Synchronize comparison links, buttons, and state with selected area
+  function updateComparisonLinks(targetSite, analogueSite) {
+    const t = targetSite || currentTargetSite;
+    const a = analogueSite || (currentBody === 'earth' ? currentEarthAnalogue : (currentMatches && currentMatches[0]));
+    if (!t && !a) return;
+
+    const targetBody = t ? (t.body || currentBody) : (currentBody === 'earth' ? 'mars' : currentBody);
+    const targetName = t ? t.name : (targetBody === 'mars' ? 'Jezero Crater' : 'Shackleton Crater');
+    const analogueName = a ? a.name : 'Lake Salda, Turkey';
+    const latParam = t && t.lat !== undefined ? `&lat=${t.lat}` : '';
+    const lonParam = t && t.lon !== undefined ? `&lon=${t.lon}` : '';
+    const compUrl = `../comparison/comparison.html?target=${targetBody}|${encodeURIComponent(targetName)}&site=${encodeURIComponent(analogueName)}${latParam}${lonParam}`;
+    const rankUrl = `../rankings/rankings.html?target=${targetBody}|${encodeURIComponent(targetName)}`;
+
+    // Update all navigation links pointing to comparison.html
+    document.querySelectorAll('a[href*="comparison.html"]').forEach(link => {
+      link.href = compUrl;
+    });
+
+    // Update rankings links
+    document.querySelectorAll('a[href*="rankings.html"]').forEach(link => {
+      link.href = rankUrl;
+    });
+
+    // Update CTA compare button
+    const btnCompare = document.getElementById('btnCompare');
+    if (btnCompare) {
+      if (currentBody === 'earth') {
+        const nameToShow = a ? a.name : 'Selected Analogue';
+        btnCompare.innerHTML = `<span>Compare with ${nameToShow} in Studio</span><span class="material-symbols-outlined text-[16px]">arrow_forward</span>`;
+      } else {
+        btnCompare.innerHTML = `<span>Compare ${targetName} &amp; Earth Terrains</span><span class="material-symbols-outlined text-[16px]">arrow_forward</span>`;
+      }
+    }
+
+    const btnCardCompare = document.getElementById('btnCardCompare');
+    if (btnCardCompare) {
+      btnCardCompare.href = compUrl;
+      btnCardCompare.classList.remove('hidden');
+    }
+
+    // Persist in sessionStorage for cross-page persistence
+    try {
+      if (t) sessionStorage.setItem('argal_selected_target', JSON.stringify(t));
+      if (a) sessionStorage.setItem('argal_selected_analogue', JSON.stringify(a));
+    } catch(e) {}
+  }
+
   // Unified Site Selection Dispatcher
   function handleSiteSelect(site) {
     if (!site) return;
@@ -434,6 +463,7 @@
       update2DSelectedMarker(site);
       updateEarthSidebar(site, currentTargetSite);
       renderEarthRankedList(currentMatches, (s) => handleSiteSelect(s));
+      updateComparisonLinks(currentTargetSite, currentEarthAnalogue);
     } else {
       currentTargetSite = site;
       currentMatches = window.computeLocalMatches ? window.computeLocalMatches(site) : [];
@@ -446,6 +476,8 @@
       const clearBtn = document.getElementById('searchClearBtn');
       if (searchInput) searchInput.value = site.name;
       if (clearBtn) clearBtn.classList.remove('hidden');
+
+      updateComparisonLinks(currentTargetSite, currentMatches[0]);
     }
   }
 
@@ -458,11 +490,13 @@
     const fallbackTexture = `../globe/${currentBody}.jpg`;
     const sidebarImage = document.getElementById('sidebarImage');
     const sidebarSensor = document.getElementById('sidebarSensor');
+    const lockBadge = document.getElementById('sidebarLockBadge');
 
     // 1. Unselected / Global Survey Mode
     if (!site) {
       const refEl = document.getElementById('sidebarRef');
-      if (refEl) refEl.textContent = currentBody.toUpperCase();
+      if (refEl) refEl.textContent = `${currentBody.toUpperCase()} // GLOBAL PLANETARY SURVEY`;
+      if (lockBadge) lockBadge.textContent = 'GLOBAL SURVEY';
 
       const titleEl = document.getElementById('sidebarTitle');
       if (titleEl) titleEl.textContent = isMars ? 'Mars Global Survey' : 'Lunar Global Survey';
@@ -510,8 +544,9 @@
     // 2. Specific Site Selected Mode
     const refEl = document.getElementById('sidebarRef');
     if (refEl) {
-      refEl.textContent = 'ANALOGUE REGISTRY REF';
+      refEl.textContent = site.ref_code ? `ANALOGUE REGISTRY REF // ${site.ref_code}` : `ANALOGUE REGISTRY REF // ${currentBody.toUpperCase().slice(0, 3)}-LOC`;
     }
+    if (lockBadge) lockBadge.textContent = 'ACTIVE LOCK';
 
     // Title & Subtitle
     const titleEl = document.getElementById('sidebarTitle');
@@ -582,11 +617,73 @@
   }
 
   function updateEarthSidebar(earthSite, targetRef) {
-    if (!earthSite) return;
-
-    // Remote Sensing Satellite Tile Image
     const sidebarImage = document.getElementById('sidebarImage');
     const sidebarSensor = document.getElementById('sidebarSensor');
+    const refEl = document.getElementById('sidebarRef');
+    const titleEl = document.getElementById('sidebarTitle');
+    const subEl = document.getElementById('sidebarSubtitle');
+    const coordsEl = document.getElementById('sidebarCoords');
+    const scoreBadge = document.getElementById('earthSiteScoreBadge');
+    const terrainVal = document.getElementById('earthSubspaceTerrainVal');
+    const terrainBar = document.getElementById('earthSubspaceTerrainBar');
+    const teleVal = document.getElementById('earthSubspaceTelemetryVal');
+    const teleBar = document.getElementById('earthSubspaceTelemetryBar');
+    const rationaleList = document.getElementById('earthRationaleList');
+    const slopeEl = document.getElementById('sidebarSlope');
+    const grainEl = document.getElementById('sidebarGrain');
+    const reliefEl = document.getElementById('sidebarRelief');
+    const pressEl = document.getElementById('sidebarPress');
+    const tempEl = document.getElementById('sidebarTemp');
+    const targetRefName = document.getElementById('earthTargetRefName');
+
+    if (!earthSite) {
+      if (sidebarImage) {
+        sidebarImage.src = '../globe/earth.jpg';
+        sidebarImage.alt = 'Earth Global Mosaic';
+      }
+      if (sidebarSensor) {
+        sidebarSensor.textContent = 'MODIS TERRA / AQUA GLOBAL MOSAIC';
+      }
+      if (refEl) {
+        refEl.textContent = 'EARTH // GLOBAL ANALOGUE SURVEY';
+      }
+      if (titleEl) {
+        titleEl.textContent = 'Global Analogue Survey';
+      }
+      if (subEl) {
+        subEl.textContent = 'Select an analogue site from the list or click anywhere on the globe or map.';
+      }
+      if (coordsEl) {
+        coordsEl.textContent = 'COORD: GLOBAL ORBITAL PROJECTION';
+      }
+      if (scoreBadge) {
+        scoreBadge.textContent = '--% MATCH';
+        scoreBadge.className = 'font-mono text-[10px] font-bold text-zinc-400 px-2 py-0.5 bg-zinc-900 border border-zinc-800';
+      }
+      if (terrainVal) terrainVal.textContent = '--%';
+      if (terrainBar) terrainBar.style.width = '0%';
+      if (teleVal) teleVal.textContent = '--%';
+      if (teleBar) teleBar.style.width = '0%';
+      if (targetRefName && targetRef) {
+        targetRefName.textContent = `${targetRef.body === 'mars' ? '🔴 Mars' : '⚪ Moon'} · ${targetRef.name}`;
+      }
+      if (rationaleList) {
+        rationaleList.innerHTML = `
+          <li class="flex items-start gap-2 text-zinc-400 text-[12px] py-1 border-b border-zinc-800/40">
+            <span class="text-zinc-600 font-mono">•</span>
+            <span>Awaiting analogue site selection to render mission test profiles.</span>
+          </li>
+        `;
+      }
+      if (slopeEl) slopeEl.textContent = '--°';
+      if (grainEl) grainEl.textContent = '-- mm';
+      if (reliefEl) reliefEl.textContent = '-- km';
+      if (pressEl) pressEl.textContent = '1013 mbar';
+      if (tempEl) tempEl.textContent = '15.0 °C';
+      return;
+    }
+
+    // Remote Sensing Satellite Tile Image
     if (sidebarImage) {
       sidebarImage.src = getSiteImageUrl(earthSite);
       sidebarImage.alt = `${earthSite.name} Terrain Tile`;
@@ -596,16 +693,13 @@
     }
 
     // Ref code
-    const refEl = document.getElementById('sidebarRef');
     if (refEl) {
-      refEl.textContent = 'ANALOGUE REGISTRY REF';
+      refEl.textContent = earthSite.ref_code ? `ANALOGUE REGISTRY REF // ${earthSite.ref_code}` : 'ANALOGUE REGISTRY REF // TER-01';
     }
 
     // Title & Subtitle
-    const titleEl = document.getElementById('sidebarTitle');
     if (titleEl) titleEl.textContent = earthSite.name;
 
-    const subEl = document.getElementById('sidebarSubtitle');
     if (subEl) {
       const latStr = `${Math.abs(earthSite.lat).toFixed(2)}° ${earthSite.lat >= 0 ? 'N' : 'S'}`;
       const lonStr = `${Math.abs(earthSite.lon).toFixed(2)}° ${earthSite.lon >= 0 ? 'E' : 'W'}`;
@@ -613,24 +707,19 @@
     }
 
     // Score badge & Rank tag
-    const scoreBadge = document.getElementById('earthSiteScoreBadge');
     if (scoreBadge) {
       scoreBadge.textContent = `${earthSite.score || 94}% MATCH`;
+      scoreBadge.className = 'font-mono text-[10px] font-bold text-emerald-400 px-2 py-0.5 bg-emerald-950/60 border border-emerald-800/80';
     }
 
     // Subspace breakdown
-    const terrainVal = document.getElementById('earthSubspaceTerrainVal');
-    const terrainBar = document.getElementById('earthSubspaceTerrainBar');
     if (terrainVal) terrainVal.textContent = `${earthSite.terrain_score || 96}%`;
     if (terrainBar) terrainBar.style.width = `${earthSite.terrain_score || 96}%`;
 
-    const teleVal = document.getElementById('earthSubspaceTelemetryVal');
-    const teleBar = document.getElementById('earthSubspaceTelemetryBar');
     if (teleVal) teleVal.textContent = `${earthSite.telemetry_score || 88}%`;
     if (teleBar) teleBar.style.width = `${earthSite.telemetry_score || 88}%`;
 
     // Coordinates display
-    const coordsEl = document.getElementById('sidebarCoords');
     if (coordsEl) {
       const latStr = `${Math.abs(earthSite.lat).toFixed(3)}° ${earthSite.lat >= 0 ? 'N' : 'S'}`;
       const lonStr = `${Math.abs(earthSite.lon).toFixed(3)}° ${earthSite.lon >= 0 ? 'E' : 'W'}`;
@@ -638,7 +727,6 @@
     }
 
     // Rationale list
-    const rationaleList = document.getElementById('earthRationaleList');
     if (rationaleList) {
       const profile = (window.EARTH_ANALOGUE_MISSION_PROFILES || {})[earthSite.name] || {};
       const subs = profile.subsystems_tested || [
@@ -658,23 +746,17 @@
     const eF = earthSite.features || {};
     const tF = (targetRef && targetRef.features) ? targetRef.features : { slope: 12, grain: 0.2, elev: 2.5, press: 6.1, temp: -65, uv: 590 };
 
-    const slopeEl = document.getElementById('sidebarSlope');
     if (slopeEl) slopeEl.textContent = `${(eF.slope || 10).toFixed(1)}° (Δ${Math.abs((eF.slope || 10) - (tF.slope || 12)).toFixed(1)}°)`;
 
-    const grainEl = document.getElementById('sidebarGrain');
     if (grainEl) grainEl.textContent = `${(eF.grain || 0.3).toFixed(2)} mm`;
 
-    const reliefEl = document.getElementById('sidebarRelief');
     if (reliefEl) reliefEl.textContent = `${(eF.elev || 1.8).toFixed(1)} km`;
 
-    const pressEl = document.getElementById('sidebarPress');
     if (pressEl) pressEl.textContent = `${(eF.press || 1013).toFixed(0)} mbar (Δ${Math.abs((eF.press || 1013) - (tF.press || 6.1)).toFixed(0)} mbar)`;
 
-    const tempEl = document.getElementById('sidebarTemp');
     if (tempEl) tempEl.textContent = `${(eF.temp || 15).toFixed(1)} °C (Δ${Math.abs((eF.temp || 15) - (tF.temp || -65)).toFixed(1)}°C)`;
 
     // Matched Target Name Pill
-    const targetRefName = document.getElementById('earthTargetRefName');
     if (targetRefName && targetRef) {
       targetRefName.textContent = `${targetRef.body === 'mars' ? '🔴 Mars' : '⚪ Moon'} · ${targetRef.name}`;
     }
@@ -776,6 +858,30 @@
         updateEarthSidebar(null, currentTargetSite);
       } else {
         updatePlanetarySidebar(null, null);
+      }
+
+      // Reset comparison links back to default
+      document.querySelectorAll('a[href*="comparison.html"]').forEach(link => {
+        link.href = '../comparison/comparison.html';
+      });
+      try {
+        sessionStorage.removeItem('argal_selected_target');
+        sessionStorage.removeItem('argal_selected_analogue');
+      } catch(e) {}
+
+      const btnCompare = document.getElementById('btnCompare');
+      if (btnCompare) {
+        if (body === 'earth') {
+          btnCompare.innerHTML = `<span>Open Full Comparison in Studio ↗</span>`;
+        } else {
+          btnCompare.innerHTML = `<span>Compare ${body === 'mars' ? 'Mars' : 'Moon'} &amp; Earth Terrains</span><span class="material-symbols-outlined text-[16px]">arrow_forward</span>`;
+        }
+      }
+
+      const btnCardCompare = document.getElementById('btnCardCompare');
+      if (btnCardCompare) {
+        btnCardCompare.href = '../comparison/comparison.html';
+        btnCardCompare.classList.add('hidden');
       }
     }
 
@@ -1040,6 +1146,11 @@
         <!-- Header -->
         <div class="flex items-center justify-between pb-4 border-b border-zinc-800">
           <div>
+            <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+              <span>PRE-MISSION CROSS-BODY TESTBED DOSSIER</span>
+              <span class="text-zinc-600">/</span>
+              <span class="text-zinc-400">FLIGHT CERTIFICATION</span>
+            </div>
             <h2 class="font-sans text-[22px] font-bold text-white pt-1">
               ${t.name} (${(t.body || 'mars').toUpperCase()}) ⇄ ${e.name}
             </h2>
@@ -1129,8 +1240,6 @@
 
   // Comparison Studio Page Controller
   function initComparisonPage() {
-    initClock();
-
     const marsSites = getSites('mars');
     const moonSites = getSites('moon');
     const earthSites = getSites('earth');
@@ -1138,19 +1247,92 @@
     const urlTarget = getUrlParam('target');
     const urlSite = getUrlParam('site');
 
-    let activeTarget = marsSites[0];
+    let activeTarget = null;
+    let activeAnalogue = null;
+
     if (urlTarget) {
       const [body, name] = urlTarget.includes('|') ? urlTarget.split('|') : ['mars', urlTarget];
-      const found = getSites(body).find(s => s.name.toLowerCase() === decodeURIComponent(name).toLowerCase());
-      if (found) activeTarget = found;
+      const validBody = (body || 'mars').toLowerCase();
+      const decodedName = decodeURIComponent(name || '').trim();
+      const sitesForBody = getSites(validBody);
+      const found = sitesForBody.find(s => s.name.toLowerCase() === decodedName.toLowerCase());
+      if (found) {
+        activeTarget = found;
+      } else {
+        // Try sessionStorage
+        let storedTarget = null;
+        try { storedTarget = JSON.parse(sessionStorage.getItem('argal_selected_target')); } catch(e) {}
+        if (storedTarget && storedTarget.name && storedTarget.name.toLowerCase() === decodedName.toLowerCase()) {
+          activeTarget = storedTarget;
+        } else {
+          // Reconstruct custom or probed coordinate
+          const latParam = getUrlParam('lat');
+          const lonParam = getUrlParam('lon');
+          let parsedLat = latParam !== null && latParam !== '' ? parseFloat(latParam) : null;
+          let parsedLon = lonParam !== null && lonParam !== '' ? parseFloat(lonParam) : null;
+          if (parsedLat === null || isNaN(parsedLat) || parsedLon === null || isNaN(parsedLon)) {
+            const m = decodedName.match(/\[([0-9.]+)°([NS]),\s*([0-9.]+)°([EW])\]/i);
+            if (m) {
+              parsedLat = parseFloat(m[1]) * (m[2].toUpperCase() === 'S' ? -1 : 1);
+              parsedLon = parseFloat(m[3]) * (m[4].toUpperCase() === 'W' ? -1 : 1);
+            } else {
+              parsedLat = 0;
+              parsedLon = 0;
+            }
+          }
+          const sampled = window.samplePlanetaryTelemetry ? window.samplePlanetaryTelemetry(validBody, parsedLat, parsedLon) : {};
+          activeTarget = {
+            name: decodedName,
+            body: validBody,
+            lat: parsedLat,
+            lon: parsedLon,
+            features: sampled,
+            desc: `Analyzed planetary surface coordinate on ${validBody.toUpperCase()}. Telemetry synthesized from orbital models.`,
+            ref_code: `${validBody.toUpperCase().slice(0, 3)}-LOC`
+          };
+        }
+      }
+    } else {
+      // Check if user previously selected a target in this session
+      try {
+        const stored = JSON.parse(sessionStorage.getItem('argal_selected_target'));
+        if (stored && stored.name) {
+          const foundS = getSites(stored.body || 'mars').find(s => s.name.toLowerCase() === stored.name.toLowerCase());
+          activeTarget = foundS || stored;
+        }
+      } catch(e) {}
     }
 
+    if (!activeTarget) {
+      activeTarget = marsSites[0];
+    }
+
+    try {
+      sessionStorage.setItem('argal_selected_target', JSON.stringify(activeTarget));
+    } catch(e) {}
+
     let matches = window.computeLocalMatches ? window.computeLocalMatches(activeTarget) : earthSites;
-    let activeAnalogue = matches[0] || earthSites[0];
+
     if (urlSite) {
-      const foundA = earthSites.find(s => s.name.toLowerCase() === decodeURIComponent(urlSite).toLowerCase());
+      const decodedSite = decodeURIComponent(urlSite).trim().toLowerCase();
+      const foundA = earthSites.find(s => s.name.toLowerCase() === decodedSite) || matches.find(s => s.name.toLowerCase() === decodedSite);
       if (foundA) activeAnalogue = foundA;
     }
+    if (!activeAnalogue) {
+      try {
+        const storedA = JSON.parse(sessionStorage.getItem('argal_selected_analogue'));
+        if (storedA && storedA.name) {
+          activeAnalogue = matches.find(s => s.name.toLowerCase() === storedA.name.toLowerCase()) || earthSites.find(s => s.name.toLowerCase() === storedA.name.toLowerCase());
+        }
+      } catch(e) {}
+    }
+    if (!activeAnalogue) {
+      activeAnalogue = matches[0] || earthSites[0];
+    }
+
+    try {
+      sessionStorage.setItem('argal_selected_analogue', JSON.stringify(activeAnalogue));
+    } catch(e) {}
 
     const originSelect = document.getElementById('compOriginSelect');
     const targetSelect = document.getElementById('compTargetSelect');
@@ -1159,11 +1341,17 @@
 
     function populateOriginSelect() {
       if (!originSelect) return;
+      const isCustomTarget = !marsSites.some(s => s.name === activeTarget.name) && !moonSites.some(s => s.name === activeTarget.name);
       originSelect.innerHTML = `
-        <optgroup label="Mars Target Regions (10)">
+        ${isCustomTarget ? `
+          <optgroup label="Probed Planetary Area">
+            <option value="${activeTarget.body}|${activeTarget.name}" selected>📍 ${activeTarget.name} (${(activeTarget.body || 'mars').toUpperCase()})</option>
+          </optgroup>
+        ` : ''}
+        <optgroup label="Mars Target Regions (${marsSites.length})">
           ${marsSites.map(s => `<option value="mars|${s.name}" ${activeTarget.name === s.name && activeTarget.body === 'mars' ? 'selected' : ''}>${s.name} (Mars)</option>`).join('')}
         </optgroup>
-        <optgroup label="Moon Target Regions (10)">
+        <optgroup label="Moon Target Regions (${moonSites.length})">
           ${moonSites.map(s => `<option value="moon|${s.name}" ${activeTarget.name === s.name && activeTarget.body === 'moon' ? 'selected' : ''}>${s.name} (Moon)</option>`).join('')}
         </optgroup>
       `;
@@ -1177,7 +1365,13 @@
     }
 
     function renderComparisonView() {
-      if (siteABody) siteABody.textContent = (activeTarget.body || 'mars').toUpperCase();
+      const isMars = (activeTarget.body || 'mars') === 'mars';
+      if (siteABody) {
+        siteABody.textContent = isMars ? 'MARS' : 'MOON';
+        siteABody.className = isMars
+          ? 'font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 bg-red-950/80 text-red-400 border border-red-800/80 rounded-xs'
+          : 'font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 bg-zinc-800 text-zinc-200 border border-zinc-600 rounded-xs';
+      }
       if (siteBBody) siteBBody.textContent = 'EARTH ANALOGUE';
 
       const btnViewTargetGlobe = document.getElementById('btnViewTargetGlobe');
@@ -1342,7 +1536,7 @@
       populateOriginSelect();
       originSelect.addEventListener('change', (e) => {
         const [body, name] = e.target.value.split('|');
-        const found = getSites(body).find(s => s.name === name);
+        const found = getSites(body).find(s => s.name === name) || (activeTarget && activeTarget.name === name ? activeTarget : null);
         if (found) {
           activeTarget = found;
           matches = window.computeLocalMatches ? window.computeLocalMatches(activeTarget) : earthSites;
@@ -1351,6 +1545,10 @@
           renderComparisonView();
           setUrlParam('target', `${body}|${encodeURIComponent(activeTarget.name)}`);
           setUrlParam('site', encodeURIComponent(activeAnalogue.name));
+          try {
+            sessionStorage.setItem('argal_selected_target', JSON.stringify(activeTarget));
+            sessionStorage.setItem('argal_selected_analogue', JSON.stringify(activeAnalogue));
+          } catch(err) {}
         }
       });
     }
@@ -1363,6 +1561,9 @@
           activeAnalogue = found;
           renderComparisonView();
           setUrlParam('site', encodeURIComponent(activeAnalogue.name));
+          try {
+            sessionStorage.setItem('argal_selected_analogue', JSON.stringify(activeAnalogue));
+          } catch(err) {}
         }
       });
     }
@@ -1379,18 +1580,28 @@
 
   // Discovery Rankings Page Controller
   function initRankingsPage() {
-    initClock();
-
     const marsSites = getSites('mars');
     const moonSites = getSites('moon');
     const earthSites = getSites('earth');
 
     const urlTarget = getUrlParam('target');
-    let activeTarget = marsSites[0];
+    let activeTarget = null;
     if (urlTarget) {
       const [body, name] = urlTarget.includes('|') ? urlTarget.split('|') : ['mars', urlTarget];
       const found = getSites(body).find(s => s.name.toLowerCase() === decodeURIComponent(name).toLowerCase());
       if (found) activeTarget = found;
+    }
+    if (!activeTarget) {
+      try {
+        const stored = JSON.parse(sessionStorage.getItem('argal_selected_target'));
+        if (stored && stored.name) {
+          const foundS = getSites(stored.body || 'mars').find(s => s.name.toLowerCase() === stored.name.toLowerCase());
+          activeTarget = foundS || stored;
+        }
+      } catch(e) {}
+    }
+    if (!activeTarget) {
+      activeTarget = marsSites[0];
     }
 
     let activeFilter = 'all';
@@ -1544,7 +1755,6 @@
 
   // Application initialization
   function initApp() {
-    initClock();
     currentBody = detectBody();
 
     if (currentBody === 'comparison') {
@@ -1565,10 +1775,13 @@
     if (currentBody === 'earth') {
       const refBody = urlTarget || 'mars';
       const refSites = getSites(refBody);
-      currentTargetSite = (urlSite && refSites.find(s => s.name.toLowerCase() === decodeURIComponent(urlSite).toLowerCase())) || refSites[0];
+      currentTargetSite = refSites[0];
 
-      currentMatches = window.computeLocalMatches ? window.computeLocalMatches(currentTargetSite) : getSites('earth');
-      currentEarthAnalogue = currentMatches[0];
+      const earthSites = getSites('earth');
+      const requestedEarthSite = urlSite ? earthSites.find(s => s.name.toLowerCase() === decodeURIComponent(urlSite).toLowerCase()) : null;
+      currentEarthAnalogue = requestedEarthSite || null;
+
+      currentMatches = window.computeLocalMatches ? window.computeLocalMatches(currentTargetSite) : earthSites;
 
       globe = window.ArgalGlobe.init({
         canvasId: 'earthGlobe',
@@ -1631,7 +1844,6 @@
           if (refS) {
             currentTargetSite = refS;
             currentMatches = window.computeLocalMatches ? window.computeLocalMatches(currentTargetSite) : getSites('earth');
-            currentEarthAnalogue = currentMatches[0];
             globe?.updateMatches(currentMatches, currentFilterTier);
             if (currentEarthAnalogue) globe?.selectSite(currentEarthAnalogue);
             updateEarthSidebar(currentEarthAnalogue, currentTargetSite);
@@ -1640,6 +1852,7 @@
               render2DLandmarks('earth', (s) => handleSiteSelect(s));
               update2DSelectedMarker(currentEarthAnalogue);
             }
+            updateComparisonLinks(currentTargetSite, currentEarthAnalogue);
           }
         });
       }
@@ -1659,15 +1872,19 @@
         onSelectSite: (site) => {
           handleSiteSelect(site);
         },
-        onPickCoordinate: (body, lat, lon) => {
-          const sampled = window.samplePlanetaryTelemetry ? window.samplePlanetaryTelemetry(body, lat, lon) : {};
+        onPickCoordinate: (b, lat, lon) => {
+          const resolvedBody = (typeof b === 'string' ? b : currentBody) || 'mars';
+          const actualLat = typeof b === 'number' ? b : lat;
+          const actualLon = typeof b === 'number' ? lat : lon;
+          const sampled = window.samplePlanetaryTelemetry ? window.samplePlanetaryTelemetry(resolvedBody, actualLat, actualLon) : {};
           const custom = {
-            name: `${body.toUpperCase()} [${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}]`,
-            body: body,
-            lat, lon,
+            name: `${resolvedBody.toUpperCase()} [${Math.abs(actualLat).toFixed(1)}°${actualLat >= 0 ? 'N' : 'S'}, ${Math.abs(actualLon).toFixed(1)}°${actualLon >= 0 ? 'E' : 'W'}]`,
+            body: resolvedBody,
+            lat: actualLat,
+            lon: actualLon,
             features: sampled,
-            desc: `Analyzed planetary surface coordinate on ${body.toUpperCase()}. Telemetry synthesized from orbital models.`,
-            ref_code: `${body.toUpperCase().slice(0, 3)}-LOC`
+            desc: `Analyzed planetary surface coordinate on ${resolvedBody.toUpperCase()}. Telemetry synthesized from orbital models.`,
+            ref_code: `${resolvedBody.toUpperCase().slice(0, 3)}-LOC`
           };
           handleSiteSelect(custom);
         },
@@ -1691,20 +1908,48 @@
     const btnCompare = document.getElementById('btnCompare') || document.querySelector('aside button[type="button"]');
     if (btnCompare) {
       btnCompare.addEventListener('click', () => {
-        const targetBody = currentTargetSite ? currentTargetSite.body : currentBody;
-        const targetName = currentTargetSite ? currentTargetSite.name : (currentBody === 'mars' ? 'Jezero Crater' : 'Shackleton Crater');
-        const analogueName = (currentMatches[0] && currentMatches[0].name) || 'Lake Salda, Turkey';
-        window.location.href = `../comparison/comparison.html?target=${targetBody}|${encodeURIComponent(targetName)}&site=${encodeURIComponent(analogueName)}`;
+        if (currentBody === 'earth') {
+          const targetBody = currentTargetSite ? currentTargetSite.body : 'mars';
+          const targetName = currentTargetSite ? currentTargetSite.name : 'Jezero Crater';
+          const analogueName = currentEarthAnalogue ? currentEarthAnalogue.name : ((currentMatches[0] && currentMatches[0].name) || 'Lake Salda, Turkey');
+          window.location.href = `../comparison/comparison.html?target=${targetBody}|${encodeURIComponent(targetName)}&site=${encodeURIComponent(analogueName)}`;
+        } else {
+          const targetBody = currentTargetSite ? currentTargetSite.body : currentBody;
+          const targetName = currentTargetSite ? currentTargetSite.name : (currentBody === 'mars' ? 'Jezero Crater' : 'Shackleton Crater');
+          const analogueName = (currentMatches[0] && currentMatches[0].name) || 'Lake Salda, Turkey';
+          const latParam = currentTargetSite?.lat !== undefined ? `&lat=${currentTargetSite.lat}` : '';
+          const lonParam = currentTargetSite?.lon !== undefined ? `&lon=${currentTargetSite.lon}` : '';
+          window.location.href = `../comparison/comparison.html?target=${targetBody}|${encodeURIComponent(targetName)}&site=${encodeURIComponent(analogueName)}${latParam}${lonParam}`;
+        }
       });
     }
 
-    // Header Compare link button
-    document.getElementById('btnHeaderCompare')?.addEventListener('click', () => {
-      const targetBody = currentTargetSite ? currentTargetSite.body : currentBody;
-      const targetName = currentTargetSite ? currentTargetSite.name : (currentBody === 'mars' ? 'Jezero Crater' : 'Shackleton Crater');
-      const analogueName = (currentMatches[0] && currentMatches[0].name) || 'Lake Salda, Turkey';
-      window.location.href = `../comparison/comparison.html?target=${targetBody}|${encodeURIComponent(targetName)}&site=${encodeURIComponent(analogueName)}`;
+    // Header Compare link button & all links to comparison.html
+    document.querySelectorAll('a[href*="comparison.html"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href') || '';
+        if (!href.includes('?')) {
+          e.preventDefault();
+          if (currentBody === 'earth') {
+            const targetBody = currentTargetSite ? currentTargetSite.body : 'mars';
+            const targetName = currentTargetSite ? currentTargetSite.name : 'Jezero Crater';
+            const analogueName = currentEarthAnalogue ? currentEarthAnalogue.name : ((currentMatches[0] && currentMatches[0].name) || 'Lake Salda, Turkey');
+            window.location.href = `../comparison/comparison.html?target=${targetBody}|${encodeURIComponent(targetName)}&site=${encodeURIComponent(analogueName)}`;
+          } else {
+            const targetBody = currentTargetSite ? currentTargetSite.body : currentBody;
+            const targetName = currentTargetSite ? currentTargetSite.name : (currentBody === 'mars' ? 'Jezero Crater' : 'Shackleton Crater');
+            const analogueName = (currentMatches[0] && currentMatches[0].name) || 'Lake Salda, Turkey';
+            const latParam = currentTargetSite?.lat !== undefined ? `&lat=${currentTargetSite.lat}` : '';
+            const lonParam = currentTargetSite?.lon !== undefined ? `&lon=${currentTargetSite.lon}` : '';
+            window.location.href = `../comparison/comparison.html?target=${targetBody}|${encodeURIComponent(targetName)}&site=${encodeURIComponent(analogueName)}${latParam}${lonParam}`;
+          }
+        }
+      });
     });
+
+    if (currentTargetSite || currentEarthAnalogue) {
+      updateComparisonLinks(currentTargetSite, currentEarthAnalogue || (currentMatches && currentMatches[0]));
+    }
   }
 
   // Export
