@@ -670,11 +670,13 @@
       if (!renderer || !cv) return;
       const rect = cv.getBoundingClientRect();
       const parent = cv.parentElement;
-      const width = rect.width || (parent ? parent.clientWidth : 600) || 600;
-      const height = rect.height || (parent ? parent.clientHeight : 600) || 600;
+      const width = Math.round(rect.width || (parent ? parent.clientWidth : 0) || 600);
+      const height = Math.round(rect.height || (parent ? parent.clientHeight : 0) || 600);
 
       if (width <= 0 || height <= 0) return;
       CW = width;
+      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(pr);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -699,7 +701,7 @@
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-      camera.position.set(0, 0, 3.2);
+      camera.position.set(0, 0, 3.45);
 
       renderer = new THREE.WebGLRenderer({
         canvas: cv,
@@ -747,6 +749,13 @@
 
       fit();
       window.addEventListener('resize', fit);
+      if (window.ResizeObserver && cv) {
+        const ro = new ResizeObserver(() => fit());
+        if (cv.parentElement) ro.observe(cv.parentElement);
+        ro.observe(cv);
+      }
+      requestAnimationFrame(fit);
+      setTimeout(fit, 80);
 
       // Pointer event listeners for dragging, inertia & raycasting
       cv.addEventListener('pointerdown', e => {
@@ -880,7 +889,7 @@
         },
         resetOrientation: () => {
           target = { lon: -90, lat: 0 };
-          if (camera) camera.position.set(0, 0, 3.2);
+          if (camera) camera.position.set(0, 0, 3.45);
         },
         toggleAutoRotate: () => {
           autoRotate = !autoRotate;

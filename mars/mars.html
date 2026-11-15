@@ -135,8 +135,65 @@
       box-shadow: 0 0 6px rgba(217, 119, 6, 0.8);
       cursor: pointer;
     }
+    .globe-frame-container {
+      width: min(68vh, calc(100vw - 440px), 620px);
+      height: min(68vh, calc(100vw - 440px), 620px);
+      min-width: 280px;
+      min-height: 280px;
+    }
+    @media (max-width: 639px) {
+      .globe-frame-container {
+        width: min(58vh, calc(100vw - 48px), 360px);
+        height: min(58vh, calc(100vw - 48px), 360px);
+        min-width: 240px;
+        min-height: 240px;
+      }
+    }
+    #map2D {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      z-index: 10 !important;
+      isolation: isolate;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      #map2D {
+        right: 400px;
+      }
+    }
     #map2D .leaflet-container {
       background: #050608 !important;
+      width: 100% !important;
+      height: 100% !important;
+      z-index: 1 !important;
+    }
+    #map2D .leaflet-pane {
+      z-index: 10 !important;
+    }
+    #map2D .leaflet-tile-pane {
+      z-index: 10 !important;
+    }
+    #map2D .leaflet-overlay-pane {
+      z-index: 20 !important;
+    }
+    #map2D .leaflet-shadow-pane {
+      z-index: 25 !important;
+    }
+    #map2D .leaflet-marker-pane {
+      z-index: 30 !important;
+    }
+    #map2D .leaflet-tooltip-pane {
+      z-index: 35 !important;
+    }
+    #map2D .leaflet-popup-pane {
+      z-index: 40 !important;
+    }
+    #map2D .leaflet-top,
+    #map2D .leaflet-bottom {
+      z-index: 50 !important;
     }
   </style>
 </head>
@@ -190,7 +247,7 @@
 
         <!-- Circular Glowing Planetary Globe Frame -->
         <div id="globeReticleContainer" class="relative flex items-center justify-center w-full h-full pr-0 sm:pr-[400px]">
-          <div class="relative w-[340px] h-[340px] sm:w-[600px] sm:h-[600px] lg:w-[680px] lg:h-[680px] xl:w-[720px] xl:h-[720px] flex items-center justify-center">
+          <div class="globe-frame-container relative flex items-center justify-center">
             <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-brand/15 via-transparent to-sky-400/10 blur-2xl pointer-events-none scale-105"></div>
 
             <div class="relative w-full h-full rounded-full overflow-hidden shadow-[0_0_90px_rgba(217,119,6,0.18)]">
@@ -203,7 +260,7 @@
         </div>
 
         <!-- 2D High-Resolution Surface Map Viewport -->
-        <div id="map2D" class="absolute inset-0 z-15 w-full h-full pr-0 sm:pr-[400px] bg-[#050608]" style="display:none;"></div>
+        <div id="map2D" class="absolute inset-0 right-0 sm:right-[400px] w-auto h-full bg-[#050608]" style="display:none;"></div>
 
         <!-- Floating Controls: Mode Switch, Zoom, Reset, AutoRotate, Landmarks Toggle -->
         <div class="absolute bottom-20 left-8 z-30 flex items-center gap-1.5 pointer-events-auto bg-black/80 backdrop-blur-md p-1.5 border border-zinc-800 rounded-full shadow-2xl">
@@ -246,7 +303,7 @@
       </div>
 
       <!-- Top-Left Telemetry HUD -->
-      <div class="planetary-info absolute top-6 left-8 pointer-events-none space-y-1.5 z-20">
+      <div class="planetary-info absolute top-6 left-8 pointer-events-none space-y-1.5 z-30">
         <div class="flex items-center gap-2 text-zinc-400 font-mono text-[10px] tracking-[0.16em] uppercase">
           <span class="text-brand inline-block animate-pulse">●</span>
           <span class="text-white font-medium">BODY: MARS (SOL-IV)</span>
@@ -258,7 +315,7 @@
       </div>
 
       <!-- Right Sidebar: Site Intelligence & Analogue Comparison -->
-      <aside class="absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-30 flex flex-col justify-between pointer-events-auto bg-[#0a0a0c]/95 backdrop-blur-xl border-l border-zinc-800 overflow-y-auto">
+      <aside class="absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-40 flex flex-col justify-between pointer-events-auto bg-[#0a0a0c]/95 backdrop-blur-xl border-l border-zinc-800 overflow-y-auto">
         <div class="p-6 flex flex-col space-y-5">
           <div class="space-y-1.5 pb-4 border-b border-zinc-800">
             <div class="flex items-center justify-between">
@@ -361,7 +418,7 @@
       </aside>
 
       <!-- Bottom Spectral Layer Bar & Coords Readout -->
-      <footer class="absolute bottom-0 left-0 right-0 sm:right-[400px] z-20 pointer-events-auto bg-black/85 backdrop-blur-md border-t border-zinc-800/80 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <footer class="absolute bottom-0 left-0 right-0 sm:right-[400px] z-30 pointer-events-auto bg-black/85 backdrop-blur-md border-t border-zinc-800/80 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-4">
           <span class="font-mono text-[10px] text-zinc-500 uppercase tracking-[0.16em] hidden md:inline">SPECTRAL LAYER:</span>
           <div class="flex items-center gap-6 sm:gap-8">

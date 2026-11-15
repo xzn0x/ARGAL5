@@ -219,11 +219,12 @@
     const minLat = isEarth ? -85.0511 : -90.0;
 
     const activeSite = isEarth ? currentEarthAnalogue : currentTargetSite;
+    const initialZoom = activeSite ? (isEarth ? 3 : 1) : 0;
 
     map2DInstance = L.map('map2D', {
       crs: crs,
       center: activeSite ? [activeSite.lat, activeSite.lon] : [0, 0],
-      zoom: activeSite ? 3 : 0,
+      zoom: initialZoom,
       minZoom: 0,
       maxZoom: isEarth ? 17 : 8,
       maxBounds: [[minLat - 5, -190], [maxLat + 5, 190]],
@@ -232,6 +233,16 @@
       zoomControl: false,
       attributionControl: false
     });
+
+    if (window.ResizeObserver && !container._roAttached) {
+      container._roAttached = true;
+      const ro = new ResizeObserver(() => {
+        if (map2DInstance && currentObservationMode === '2d') {
+          map2DInstance.invalidateSize({ animate: false });
+        }
+      });
+      ro.observe(container);
+    }
 
     map2DCurrentLayer = createTrekTileLayer(body, currentLayerType);
     if (map2DCurrentLayer) map2DCurrentLayer.addTo(map2DInstance);
@@ -353,6 +364,34 @@
     map2DInstance.panTo([site.lat, site.lon], { animate: true });
   }
 
+  function fit2DGlobalBounds() {
+    if (!map2DInstance || !window.L) return;
+    map2DInstance.invalidateSize({ animate: false });
+    if (currentBody === 'earth') {
+      map2DInstance.fitBounds([[-70, -180], [75, 180]], {
+        padding: [20, 20],
+        maxZoom: 2,
+        animate: false
+      });
+    } else {
+      map2DInstance.setView([0, 0], 0, { animate: false });
+    }
+  }
+
+  function apply2DView() {
+    if (!map2DInstance || !window.L) return;
+    map2DInstance.invalidateSize({ animate: false });
+    const activeSite = currentBody === 'earth' ? currentEarthAnalogue : currentTargetSite;
+    if (activeSite) {
+      update2DSelectedMarker(activeSite);
+      const targetZoom = currentBody === 'earth' ? 3 : 1;
+      map2DInstance.setView([activeSite.lat, activeSite.lon], targetZoom, { animate: false });
+    } else {
+      update2DSelectedMarker(null);
+      fit2DGlobalBounds();
+    }
+  }
+
   function setObservationMode(mode) {
     currentObservationMode = mode;
     const is2D = mode === '2d';
@@ -377,20 +416,21 @@
         btn2D.className = 'px-2.5 h-7 rounded-full font-mono text-[10px] transition-colors cursor-pointer bg-brand text-black font-semibold flex items-center gap-1';
       }
 
-      if (!map2DInstance) {
-        init2DMap(currentBody, (s) => handleSiteSelect(s));
-      } else {
-        map2DInstance.invalidateSize();
-      }
+      // Allow browser to perform reflow before Leaflet measures container
+      requestAnimationFrame(() => {
+        if (!map2DInstance) {
+          init2DMap(currentBody, (s) => handleSiteSelect(s));
+        } else {
+          map2DInstance.invalidateSize({ animate: false });
+        }
+        apply2DView();
 
-      const activeSite = currentBody === 'earth' ? currentEarthAnalogue : currentTargetSite;
-      if (activeSite) {
-        update2DSelectedMarker(activeSite);
-        map2DInstance?.setView([activeSite.lat, activeSite.lon], 3);
-      } else {
-        update2DSelectedMarker(null);
-        map2DInstance?.fitBounds([[-80, -180], [80, 180]], { padding: [20, 20] });
-      }
+        setTimeout(() => {
+          if (map2DInstance && currentObservationMode === '2d') {
+            map2DInstance.invalidateSize({ animate: false });
+          }
+        }, 80);
+      });
     } else {
       // 3D
       if (map2D) map2D.style.display = 'none';
@@ -406,6 +446,9 @@
       }
 
       window.dispatchEvent(new Event('resize'));
+      if (globe && typeof globe.resize === 'function') {
+        globe.resize();
+      }
 
       const activeSite = currentBody === 'earth' ? currentEarthAnalogue : currentTargetSite;
       if (activeSite && globe) {
@@ -1125,7 +1168,7 @@
     if (btnResetGlobe) {
       btnResetGlobe.addEventListener('click', () => {
         if (currentObservationMode === '2d' && map2DInstance) {
-          map2DInstance.fitBounds([[-80, -180], [80, 180]], { padding: [20, 20] });
+          fit2DGlobalBounds();
         } else {
           globe?.resetOrientation();
         }
