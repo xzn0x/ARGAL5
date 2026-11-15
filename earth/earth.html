@@ -137,8 +137,6 @@
     <div class="h-14 w-full px-6 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors">ARGAL</a>
-        <span class="text-zinc-600 font-mono">/</span>
-        <span class="font-mono text-zinc-400 tracking-wider uppercase hidden sm:inline text-[11px]">Planetary Terrain Analogue System</span>
       </div>
 
       <nav class="flex items-center gap-6 sm:gap-8 h-full">
@@ -155,13 +153,6 @@
           <input id="siteSearchInput" class="bg-transparent font-sans text-xs text-white placeholder:text-zinc-500 pl-6 pr-6 py-1 focus:outline-none w-60 border-b border-zinc-800 focus:border-zinc-500 transition-colors" placeholder="Jump to analogue site or biome..." type="text" autocomplete="off">
           <button type="button" id="searchClearBtn" class="absolute right-6 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center text-zinc-400 hover:text-white font-mono text-[11px] rounded-full cursor-pointer hidden z-20" title="Clear selection">✕</button>
           <span class="font-mono text-[9px] text-zinc-500 px-1 py-0.5 bg-zinc-900 border border-zinc-800 ml-1">/</span>
-        </div>
-        <div class="hidden md:flex items-center gap-2 text-zinc-400 font-mono text-[11px] tabular-nums">
-          <span class="w-1.5 h-1.5 bg-brand inline-block animate-pulse"></span>
-          <span id="utcClock">UTC 2026-11-14 19:42:00</span>
-        </div>
-        <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700/60 flex items-center justify-center cursor-pointer hover:border-zinc-500 transition-colors" title="Scientific Analyst Profile">
-          <span class="material-symbols-outlined text-zinc-300 text-[18px]">person</span>
         </div>
       </div>
     </div>
@@ -272,12 +263,12 @@
           <!-- Site Title & Active Target Selector -->
           <div class="space-y-2 pb-4 border-b border-zinc-800">
             <div class="flex items-center justify-between">
-              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">ANALOGUE REGISTRY REF // TER-01</span>
-              <span id="earthSiteScoreBadge" class="font-mono text-[10px] font-bold text-emerald-400 px-2 py-0.5 bg-emerald-950/60 border border-emerald-800/80">94% MATCH</span>
+              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">EARTH // GLOBAL ANALOGUE SURVEY</span>
+              <span id="earthSiteScoreBadge" class="font-mono text-[10px] font-bold text-zinc-400 px-2 py-0.5 bg-zinc-900 border border-zinc-800">--% MATCH</span>
             </div>
-            <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Lake Salda, Turkey</h1>
-            <p id="sidebarSubtitle" class="font-sans text-[13px] text-zinc-400 font-normal">Earth · Lake Salda, Burdur Province, Turkey (37.55° N, 29.68° E)</p>
-            <div id="sidebarCoords" class="font-mono text-[10px] text-zinc-400">COORD: 37.550° N, 29.680° E</div>
+            <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Global Analogue Survey</h1>
+            <p id="sidebarSubtitle" class="font-sans text-[13px] text-zinc-400 font-normal">Select an analogue site from the list or click anywhere on the globe or map.</p>
+            <div id="sidebarCoords" class="font-mono text-[10px] text-zinc-400">COORD: GLOBAL ORBITAL PROJECTION</div>
 
             <!-- Planetary Target Switcher Dropdown -->
             <div class="pt-2">
@@ -291,12 +282,12 @@
           <div class="relative w-full overflow-hidden rounded-sm border border-zinc-800 bg-black">
             <div class="absolute top-2 left-2 z-10 flex items-center gap-1.5 bg-black/70 backdrop-blur px-2 py-0.5 border border-zinc-700/60 font-mono text-[9px] uppercase tracking-wider text-brand-light">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span id="sidebarSensor">ESRI WORLD IMAGERY</span>
+              <span id="sidebarSensor">MODIS TERRA / AQUA GLOBAL MOSAIC</span>
             </div>
             <div class="absolute bottom-2 right-2 z-10 bg-black/70 backdrop-blur px-2 py-0.5 border border-zinc-700/60 font-mono text-[9px] text-zinc-300">
               RES: 0.50M/PX
             </div>
-            <img id="sidebarImage" alt="Lake Salda Remote Sensing Tile" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/earth.jpg" onerror="this.onerror=null;this.src='../globe/earth.jpg'">
+            <img id="sidebarImage" alt="Earth Global Mosaic" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/earth.jpg" onerror="this.onerror=null;this.src='../globe/earth.jpg'">
           </div>
 
           <!-- Dual-Subspace Compatibility Breakdown -->
@@ -308,19 +299,19 @@
             <div>
               <div class="flex justify-between font-mono text-[10px] text-zinc-400 mb-1">
                 <span>Terrain &amp; Geomorphology Compatibility:</span>
-                <span id="earthSubspaceTerrainVal" class="text-emerald-400 font-bold">96%</span>
+                <span id="earthSubspaceTerrainVal" class="text-emerald-400 font-bold">--%</span>
               </div>
               <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                <div id="earthSubspaceTerrainBar" class="bg-emerald-500 h-full" style="width: 96%;"></div>
+                <div id="earthSubspaceTerrainBar" class="bg-emerald-500 h-full" style="width: 0%;"></div>
               </div>
             </div>
             <div>
               <div class="flex justify-between font-mono text-[10px] text-zinc-400 mb-1">
                 <span>Environmental Telemetry Fidelity:</span>
-                <span id="earthSubspaceTelemetryVal" class="text-cyan-400 font-bold">88%</span>
+                <span id="earthSubspaceTelemetryVal" class="text-cyan-400 font-bold">--%</span>
               </div>
               <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                <div id="earthSubspaceTelemetryBar" class="bg-cyan-500 h-full" style="width: 88%;"></div>
+                <div id="earthSubspaceTelemetryBar" class="bg-cyan-500 h-full" style="width: 0%;"></div>
               </div>
             </div>
           </div>
@@ -335,25 +326,25 @@
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Surface Slope</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarSlope" class="text-[13px] text-zinc-100 font-medium">10.0° (Δ2.0°)</span>
+                  <span id="sidebarSlope" class="text-[13px] text-zinc-100 font-medium">--°</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Mean Grain Size</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarGrain" class="text-[13px] text-zinc-100 font-medium">0.30 mm</span>
+                  <span id="sidebarGrain" class="text-[13px] text-zinc-100 font-medium">-- mm</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Relief Variance</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarRelief" class="text-[13px] text-zinc-100 font-medium">1.2 km</span>
+                  <span id="sidebarRelief" class="text-[13px] text-zinc-100 font-medium">-- km</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Atmospheric Press.</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarPress" class="text-[13px] text-zinc-100 font-medium">880 mbar</span>
+                  <span id="sidebarPress" class="text-[13px] text-zinc-100 font-medium">1013 mbar</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
@@ -371,6 +362,10 @@
               WHY IT'S A FLIGHT-CERTIFIED ANALOGUE:
             </div>
             <ul id="earthRationaleList" class="space-y-1 text-zinc-300">
+              <li class="flex items-start gap-2 text-zinc-400 text-[12px] py-1 border-b border-zinc-800/40">
+                <span class="text-zinc-600 font-mono">•</span>
+                <span>Awaiting analogue site selection to render mission test profiles.</span>
+              </li>
             </ul>
           </div>
 
@@ -422,10 +417,10 @@
           </div>
           <div class="font-mono text-[11px] text-zinc-200 tracking-wider tabular-nums flex items-center gap-2">
             <span class="w-1.5 h-1.5 bg-blue-400 inline-block"></span>
-            <span id="hudCoords">37.550° N, 29.680° E</span>
+            <span id="hudCoords">00.000° N, 00.000° E</span>
             <span class="text-zinc-700">|</span>
             <span class="text-zinc-500">ELEV:</span>
-            <span>+1,190 m</span>
+            <span>0 m</span>
           </div>
         </div>
       </footer>

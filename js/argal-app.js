@@ -42,25 +42,6 @@
     window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''));
   }
 
-  // Live UTC Clock
-  function initClock() {
-    const clock = document.getElementById('utcClock');
-    if (!clock) return;
-
-    function update() {
-      const now = new Date();
-      const y = now.getUTCFullYear();
-      const m = String(now.getUTCMonth() + 1).padStart(2, '0');
-      const d = String(now.getUTCDate()).padStart(2, '0');
-      const hh = String(now.getUTCHours()).padStart(2, '0');
-      const mm = String(now.getUTCMinutes()).padStart(2, '0');
-      const ss = String(now.getUTCSeconds()).padStart(2, '0');
-      clock.textContent = `UTC ${y}-${m}-${d} ${hh}:${mm}:${ss}`;
-    }
-    update();
-    setInterval(update, 1000);
-  }
-
   // Determine initial body or page type from current pathname
   function detectBody() {
     const path = window.location.pathname.toLowerCase();
@@ -448,11 +429,13 @@
     const fallbackTexture = `../globe/${currentBody}.jpg`;
     const sidebarImage = document.getElementById('sidebarImage');
     const sidebarSensor = document.getElementById('sidebarSensor');
+    const lockBadge = document.getElementById('sidebarLockBadge');
 
     // 1. Unselected / Global Survey Mode
     if (!site) {
       const refEl = document.getElementById('sidebarRef');
       if (refEl) refEl.textContent = `${currentBody.toUpperCase()} // GLOBAL PLANETARY SURVEY`;
+      if (lockBadge) lockBadge.textContent = 'GLOBAL SURVEY';
 
       const titleEl = document.getElementById('sidebarTitle');
       if (titleEl) titleEl.textContent = isMars ? 'Mars Global Survey' : 'Lunar Global Survey';
@@ -502,6 +485,7 @@
     if (refEl) {
       refEl.textContent = site.ref_code ? `ANALOGUE REGISTRY REF // ${site.ref_code}` : `ANALOGUE REGISTRY REF // ${currentBody.toUpperCase().slice(0, 3)}-LOC`;
     }
+    if (lockBadge) lockBadge.textContent = 'ACTIVE LOCK';
 
     // Title & Subtitle
     const titleEl = document.getElementById('sidebarTitle');
@@ -572,11 +556,73 @@
   }
 
   function updateEarthSidebar(earthSite, targetRef) {
-    if (!earthSite) return;
-
-    // Remote Sensing Satellite Tile Image
     const sidebarImage = document.getElementById('sidebarImage');
     const sidebarSensor = document.getElementById('sidebarSensor');
+    const refEl = document.getElementById('sidebarRef');
+    const titleEl = document.getElementById('sidebarTitle');
+    const subEl = document.getElementById('sidebarSubtitle');
+    const coordsEl = document.getElementById('sidebarCoords');
+    const scoreBadge = document.getElementById('earthSiteScoreBadge');
+    const terrainVal = document.getElementById('earthSubspaceTerrainVal');
+    const terrainBar = document.getElementById('earthSubspaceTerrainBar');
+    const teleVal = document.getElementById('earthSubspaceTelemetryVal');
+    const teleBar = document.getElementById('earthSubspaceTelemetryBar');
+    const rationaleList = document.getElementById('earthRationaleList');
+    const slopeEl = document.getElementById('sidebarSlope');
+    const grainEl = document.getElementById('sidebarGrain');
+    const reliefEl = document.getElementById('sidebarRelief');
+    const pressEl = document.getElementById('sidebarPress');
+    const tempEl = document.getElementById('sidebarTemp');
+    const targetRefName = document.getElementById('earthTargetRefName');
+
+    if (!earthSite) {
+      if (sidebarImage) {
+        sidebarImage.src = '../globe/earth.jpg';
+        sidebarImage.alt = 'Earth Global Mosaic';
+      }
+      if (sidebarSensor) {
+        sidebarSensor.textContent = 'MODIS TERRA / AQUA GLOBAL MOSAIC';
+      }
+      if (refEl) {
+        refEl.textContent = 'EARTH // GLOBAL ANALOGUE SURVEY';
+      }
+      if (titleEl) {
+        titleEl.textContent = 'Global Analogue Survey';
+      }
+      if (subEl) {
+        subEl.textContent = 'Select an analogue site from the list or click anywhere on the globe or map.';
+      }
+      if (coordsEl) {
+        coordsEl.textContent = 'COORD: GLOBAL ORBITAL PROJECTION';
+      }
+      if (scoreBadge) {
+        scoreBadge.textContent = '--% MATCH';
+        scoreBadge.className = 'font-mono text-[10px] font-bold text-zinc-400 px-2 py-0.5 bg-zinc-900 border border-zinc-800';
+      }
+      if (terrainVal) terrainVal.textContent = '--%';
+      if (terrainBar) terrainBar.style.width = '0%';
+      if (teleVal) teleVal.textContent = '--%';
+      if (teleBar) teleBar.style.width = '0%';
+      if (targetRefName && targetRef) {
+        targetRefName.textContent = `${targetRef.body === 'mars' ? '🔴 Mars' : '⚪ Moon'} · ${targetRef.name}`;
+      }
+      if (rationaleList) {
+        rationaleList.innerHTML = `
+          <li class="flex items-start gap-2 text-zinc-400 text-[12px] py-1 border-b border-zinc-800/40">
+            <span class="text-zinc-600 font-mono">•</span>
+            <span>Awaiting analogue site selection to render mission test profiles.</span>
+          </li>
+        `;
+      }
+      if (slopeEl) slopeEl.textContent = '--°';
+      if (grainEl) grainEl.textContent = '-- mm';
+      if (reliefEl) reliefEl.textContent = '-- km';
+      if (pressEl) pressEl.textContent = '1013 mbar';
+      if (tempEl) tempEl.textContent = '15.0 °C';
+      return;
+    }
+
+    // Remote Sensing Satellite Tile Image
     if (sidebarImage) {
       sidebarImage.src = getSiteImageUrl(earthSite);
       sidebarImage.alt = `${earthSite.name} Terrain Tile`;
@@ -586,16 +632,13 @@
     }
 
     // Ref code
-    const refEl = document.getElementById('sidebarRef');
     if (refEl) {
       refEl.textContent = earthSite.ref_code ? `ANALOGUE REGISTRY REF // ${earthSite.ref_code}` : 'ANALOGUE REGISTRY REF // TER-01';
     }
 
     // Title & Subtitle
-    const titleEl = document.getElementById('sidebarTitle');
     if (titleEl) titleEl.textContent = earthSite.name;
 
-    const subEl = document.getElementById('sidebarSubtitle');
     if (subEl) {
       const latStr = `${Math.abs(earthSite.lat).toFixed(2)}° ${earthSite.lat >= 0 ? 'N' : 'S'}`;
       const lonStr = `${Math.abs(earthSite.lon).toFixed(2)}° ${earthSite.lon >= 0 ? 'E' : 'W'}`;
@@ -603,24 +646,19 @@
     }
 
     // Score badge & Rank tag
-    const scoreBadge = document.getElementById('earthSiteScoreBadge');
     if (scoreBadge) {
       scoreBadge.textContent = `${earthSite.score || 94}% MATCH`;
+      scoreBadge.className = 'font-mono text-[10px] font-bold text-emerald-400 px-2 py-0.5 bg-emerald-950/60 border border-emerald-800/80';
     }
 
     // Subspace breakdown
-    const terrainVal = document.getElementById('earthSubspaceTerrainVal');
-    const terrainBar = document.getElementById('earthSubspaceTerrainBar');
     if (terrainVal) terrainVal.textContent = `${earthSite.terrain_score || 96}%`;
     if (terrainBar) terrainBar.style.width = `${earthSite.terrain_score || 96}%`;
 
-    const teleVal = document.getElementById('earthSubspaceTelemetryVal');
-    const teleBar = document.getElementById('earthSubspaceTelemetryBar');
     if (teleVal) teleVal.textContent = `${earthSite.telemetry_score || 88}%`;
     if (teleBar) teleBar.style.width = `${earthSite.telemetry_score || 88}%`;
 
     // Coordinates display
-    const coordsEl = document.getElementById('sidebarCoords');
     if (coordsEl) {
       const latStr = `${Math.abs(earthSite.lat).toFixed(3)}° ${earthSite.lat >= 0 ? 'N' : 'S'}`;
       const lonStr = `${Math.abs(earthSite.lon).toFixed(3)}° ${earthSite.lon >= 0 ? 'E' : 'W'}`;
@@ -628,7 +666,6 @@
     }
 
     // Rationale list
-    const rationaleList = document.getElementById('earthRationaleList');
     if (rationaleList) {
       const profile = (window.EARTH_ANALOGUE_MISSION_PROFILES || {})[earthSite.name] || {};
       const subs = profile.subsystems_tested || [
@@ -648,23 +685,17 @@
     const eF = earthSite.features || {};
     const tF = (targetRef && targetRef.features) ? targetRef.features : { slope: 12, grain: 0.2, elev: 2.5, press: 6.1, temp: -65, uv: 590 };
 
-    const slopeEl = document.getElementById('sidebarSlope');
     if (slopeEl) slopeEl.textContent = `${(eF.slope || 10).toFixed(1)}° (Δ${Math.abs((eF.slope || 10) - (tF.slope || 12)).toFixed(1)}°)`;
 
-    const grainEl = document.getElementById('sidebarGrain');
     if (grainEl) grainEl.textContent = `${(eF.grain || 0.3).toFixed(2)} mm`;
 
-    const reliefEl = document.getElementById('sidebarRelief');
     if (reliefEl) reliefEl.textContent = `${(eF.elev || 1.8).toFixed(1)} km`;
 
-    const pressEl = document.getElementById('sidebarPress');
     if (pressEl) pressEl.textContent = `${(eF.press || 1013).toFixed(0)} mbar (Δ${Math.abs((eF.press || 1013) - (tF.press || 6.1)).toFixed(0)} mbar)`;
 
-    const tempEl = document.getElementById('sidebarTemp');
     if (tempEl) tempEl.textContent = `${(eF.temp || 15).toFixed(1)} °C (Δ${Math.abs((eF.temp || 15) - (tF.temp || -65)).toFixed(1)}°C)`;
 
     // Matched Target Name Pill
-    const targetRefName = document.getElementById('earthTargetRefName');
     if (targetRefName && targetRef) {
       targetRefName.textContent = `${targetRef.body === 'mars' ? '🔴 Mars' : '⚪ Moon'} · ${targetRef.name}`;
     }
@@ -1123,8 +1154,6 @@
 
   // Comparison Studio Page Controller
   function initComparisonPage() {
-    initClock();
-
     const marsSites = getSites('mars');
     const moonSites = getSites('moon');
     const earthSites = getSites('earth');
@@ -1373,8 +1402,6 @@
 
   // Discovery Rankings Page Controller
   function initRankingsPage() {
-    initClock();
-
     const marsSites = getSites('mars');
     const moonSites = getSites('moon');
     const earthSites = getSites('earth');
@@ -1538,7 +1565,6 @@
 
   // Application initialization
   function initApp() {
-    initClock();
     currentBody = detectBody();
 
     if (currentBody === 'comparison') {
@@ -1559,10 +1585,13 @@
     if (currentBody === 'earth') {
       const refBody = urlTarget || 'mars';
       const refSites = getSites(refBody);
-      currentTargetSite = (urlSite && refSites.find(s => s.name.toLowerCase() === decodeURIComponent(urlSite).toLowerCase())) || refSites[0];
+      currentTargetSite = refSites[0];
 
-      currentMatches = window.computeLocalMatches ? window.computeLocalMatches(currentTargetSite) : getSites('earth');
-      currentEarthAnalogue = currentMatches[0];
+      const earthSites = getSites('earth');
+      const requestedEarthSite = urlSite ? earthSites.find(s => s.name.toLowerCase() === decodeURIComponent(urlSite).toLowerCase()) : null;
+      currentEarthAnalogue = requestedEarthSite || null;
+
+      currentMatches = window.computeLocalMatches ? window.computeLocalMatches(currentTargetSite) : earthSites;
 
       globe = window.ArgalGlobe.init({
         canvasId: 'earthGlobe',
@@ -1625,7 +1654,6 @@
           if (refS) {
             currentTargetSite = refS;
             currentMatches = window.computeLocalMatches ? window.computeLocalMatches(currentTargetSite) : getSites('earth');
-            currentEarthAnalogue = currentMatches[0];
             globe?.updateMatches(currentMatches, currentFilterTier);
             if (currentEarthAnalogue) globe?.selectSite(currentEarthAnalogue);
             updateEarthSidebar(currentEarthAnalogue, currentTargetSite);

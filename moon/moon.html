@@ -137,8 +137,6 @@
     <div class="h-14 w-full px-6 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors">ARGAL</a>
-        <span class="text-zinc-600 font-mono">/</span>
-        <span class="font-mono text-zinc-400 tracking-wider uppercase hidden sm:inline text-[11px]">Planetary Terrain Analogue System</span>
       </div>
 
       <nav class="flex items-center gap-6 sm:gap-8 h-full">
@@ -155,13 +153,6 @@
           <input id="siteSearchInput" class="bg-transparent font-sans text-xs text-white placeholder:text-zinc-500 pl-6 pr-6 py-1 focus:outline-none w-60 border-b border-zinc-800 focus:border-zinc-500 transition-colors" placeholder="Jump to crater or basin..." type="text" autocomplete="off">
           <button type="button" id="searchClearBtn" class="absolute right-6 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center text-zinc-400 hover:text-white font-mono text-[11px] rounded-full cursor-pointer hidden z-20" title="Clear selection">✕</button>
           <span class="font-mono text-[9px] text-zinc-500 px-1 py-0.5 bg-zinc-900 border border-zinc-800 ml-1">/</span>
-        </div>
-        <div class="hidden md:flex items-center gap-2 text-zinc-400 font-mono text-[11px] tabular-nums">
-          <span class="w-1.5 h-1.5 bg-brand inline-block animate-pulse"></span>
-          <span id="utcClock">UTC 2026-11-14 19:42:00</span>
-        </div>
-        <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700/60 flex items-center justify-center cursor-pointer hover:border-zinc-500 transition-colors" title="Scientific Analyst Profile">
-          <span class="material-symbols-outlined text-zinc-300 text-[18px]">person</span>
         </div>
       </div>
     </div>
@@ -257,26 +248,26 @@
         <div class="p-6 flex flex-col space-y-5">
           <div class="space-y-1.5 pb-4 border-b border-zinc-800">
             <div class="flex items-center justify-between">
-              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">ANALOGUE REGISTRY REF // LUN-01</span>
-              <span class="font-mono text-[9px] text-zinc-400 px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">ACTIVE LOCK</span>
+              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">MOON // GLOBAL PLANETARY SURVEY</span>
+              <span id="sidebarLockBadge" class="font-mono text-[9px] text-zinc-400 px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">GLOBAL SURVEY</span>
             </div>
-            <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Shackleton Crater</h1>
-            <p id="sidebarSubtitle" class="font-sans text-[13px] text-zinc-400 font-normal">Moon · South Pole-Aitken Basin (89.9° S, 0.0° E)</p>
+            <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Lunar Global Survey</h1>
+            <p id="sidebarSubtitle" class="font-sans text-[13px] text-zinc-400 font-normal">Select a benchmark landmark from the search bar or click anywhere on the globe or 2D map to probe terrain and sample orbital telemetry.</p>
           </div>
 
           <div class="flex flex-col space-y-2">
             <div class="relative w-full overflow-hidden border border-zinc-800 bg-zinc-950">
-              <img id="sidebarImage" alt="Shackleton Crater LRO Tile" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/moon.jpg" onerror="this.onerror=null;this.src='../globe/moon.jpg'">
+              <img id="sidebarImage" alt="Moon Global Mosaic" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/moon.jpg" onerror="this.onerror=null;this.src='../globe/moon.jpg'">
               <div id="sidebarSensor" class="absolute top-2 left-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-zinc-300 border border-zinc-800">
-                NASA LRO NAC RAW
+                LRO WAC GLOBAL MOSAIC
               </div>
               <div class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-brand-light border border-zinc-800">
-                0.50 m/px RESOLUTION
+                GLOBAL COVERAGE
               </div>
             </div>
             <div class="flex items-center justify-between font-mono text-[10px] text-zinc-400">
-              <span id="sidebarCoords">COORD: 89.900° S, 0.000° E</span>
-              <span class="text-zinc-500">CALIBRATED LOLA ALT</span>
+              <span id="sidebarCoords">COORD: GLOBAL ORBITAL PROJECTION</span>
+              <span class="text-zinc-500">LOLA GLOBAL ELEVATION</span>
             </div>
           </div>
 
@@ -290,22 +281,22 @@
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Surface Slope</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarSlope" class="text-[13px] text-zinc-100 font-medium">28.0°</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Steep Scarp)</span>
+                  <span id="sidebarSlope" class="text-[13px] text-zinc-100 font-medium">14.2°</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Planetary Mean)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Mean Grain Size</span>
                 <div class="text-right font-mono">
                   <span id="sidebarGrain" class="text-[13px] text-zinc-100 font-medium">0.07 mm</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Fine Lunar Dust)</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Regolith)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Relief Variance</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarRelief" class="text-[13px] text-zinc-100 font-medium">4.2 km</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Floor to Rim)</span>
+                  <span id="sidebarRelief" class="text-[13px] text-zinc-100 font-medium">2.8 km</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Variance)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
@@ -318,8 +309,8 @@
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Mean Surface Temp</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarTemp" class="text-[13px] text-zinc-100 font-medium">-150.0 °C</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Cryogenic Trap)</span>
+                  <span id="sidebarTemp" class="text-[13px] text-zinc-100 font-medium">-130.0 °C</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Diurnal Mean)</span>
                 </div>
               </div>
             </div>
@@ -329,18 +320,18 @@
           <div class="flex flex-col space-y-2 pt-2 border-t border-zinc-800">
             <div class="flex items-center justify-between">
               <span class="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">CLOSEST EARTH ANALOGUE</span>
-              <span id="analogueScore" class="font-mono text-[10px] text-brand-light font-medium tracking-tight">85% MATCH</span>
+              <span id="analogueScore" class="font-mono text-[10px] text-brand-light font-medium tracking-tight">--% MATCH</span>
             </div>
             <div class="flex flex-col space-y-1.5">
               <div class="flex items-baseline justify-between">
-                <span id="analogueName" class="font-sans text-[15px] font-semibold text-white">Devon Island HMP, Canada</span>
-                <span id="analogueCoords" class="font-mono text-[10px] text-zinc-400">75.38° N, 89.81° W</span>
+                <span id="analogueName" class="font-sans text-[15px] font-semibold text-white">Awaiting Target Selection</span>
+                <span id="analogueCoords" class="font-mono text-[10px] text-zinc-400">Select site on globe or map</span>
               </div>
               <div class="w-full bg-zinc-800 h-1 overflow-hidden">
-                <div id="analogueBar" class="bg-brand h-full" style="width: 85%;"></div>
+                <div id="analogueBar" class="bg-brand h-full" style="width: 0%;"></div>
               </div>
               <p id="analogueDesc" class="font-sans text-[12px] text-zinc-400 pt-1 leading-relaxed">
-                Polar desert impact crater analogue with shock-metamorphosed breccia, continuous permafrost, and steep crater rim terrains.
+                Select a landmark or click the globe/map to calculate dual-subspace terrestrial analogue matches.
               </p>
               <div class="pt-2 text-right">
                 <a href="../rankings/rankings.html" class="font-mono text-[10px] text-brand hover:text-brand-light transition-colors">
@@ -385,10 +376,10 @@
           </div>
           <div class="font-mono text-[11px] text-zinc-200 tracking-wider tabular-nums flex items-center gap-2">
             <span class="w-1.5 h-1.5 bg-zinc-200 inline-block"></span>
-            <span id="hudCoords">89.900° S, 0.000° E</span>
+            <span id="hudCoords">00.000° N, 00.000° E</span>
             <span class="text-zinc-700">|</span>
             <span class="text-zinc-500">ELEV:</span>
-            <span>-4,200 m</span>
+            <span>0 m</span>
           </div>
         </div>
       </footer>

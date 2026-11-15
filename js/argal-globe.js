@@ -274,7 +274,7 @@
           bumpScale: bumpTexture ? cfg.bumpScale : 0,
           roughness: cfg.roughness,
           metalness: cfg.metalness,
-          color: isReady ? 0xffffff : (PLANET_BASE_COLORS[body] || 0xffffff)
+          color: 0xffffff
         });
 
         planetMaterial = material;
@@ -284,7 +284,7 @@
         planetGroup.add(planetMesh);
       } else {
         planetMaterial.map = texture;
-        planetMaterial.color.setHex(isReady ? 0xffffff : (PLANET_BASE_COLORS[body] || 0xffffff));
+        planetMaterial.color.setHex(0xffffff);
         planetMaterial.bumpMap = bumpTexture;
         planetMaterial.bumpScale = bumpTexture ? cfg.bumpScale : 0;
         planetMaterial.roughness = cfg.roughness;
@@ -620,6 +620,13 @@
 
     function frame(now) {
       if (!renderer) return;
+
+      if (cv) {
+        const rect = cv.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 && (Math.abs(rect.width - CW) > 1 || cv.width === 0)) {
+          fit();
+        }
+      }
 
       const dt = now - lastTime;
       lastTime = now;

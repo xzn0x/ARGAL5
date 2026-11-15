@@ -758,7 +758,7 @@ const sunDir=new THREE.Vector3(-6,3,5).normalize();
 const sun=new THREE.DirectionalLight(0xfff4e6,2);
 sun.position.copy(sunDir).multiplyScalar(20);
 
-scene.add(sun,new THREE.AmbientLight(0x303746,.55));
+scene.add(sun,new THREE.AmbientLight(0x8895aa,.9));
 
 function stars(n,band,sz,mul){
   const p=new Float32Array(n*3);

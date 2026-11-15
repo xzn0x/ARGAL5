@@ -137,8 +137,6 @@
     <div class="h-14 w-full px-6 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors">ARGAL</a>
-        <span class="text-zinc-600 font-mono">/</span>
-        <span class="font-mono text-zinc-400 tracking-wider uppercase hidden sm:inline text-[11px]">Planetary Terrain Analogue System</span>
       </div>
 
       <nav class="flex items-center gap-6 sm:gap-8 h-full">
@@ -155,13 +153,6 @@
           <input id="siteSearchInput" class="bg-transparent font-sans text-xs text-white placeholder:text-zinc-500 pl-6 pr-6 py-1 focus:outline-none w-60 border-b border-zinc-800 focus:border-zinc-500 transition-colors" placeholder="Jump to crater or terrain..." type="text" autocomplete="off">
           <button type="button" id="searchClearBtn" class="absolute right-6 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center text-zinc-400 hover:text-white font-mono text-[11px] rounded-full cursor-pointer hidden z-20" title="Clear selection">✕</button>
           <span class="font-mono text-[9px] text-zinc-500 px-1 py-0.5 bg-zinc-900 border border-zinc-800 ml-1">/</span>
-        </div>
-        <div class="hidden md:flex items-center gap-2 text-zinc-400 font-mono text-[11px] tabular-nums">
-          <span class="w-1.5 h-1.5 bg-brand inline-block animate-pulse"></span>
-          <span id="utcClock">UTC 2026-11-14 19:42:00</span>
-        </div>
-        <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700/60 flex items-center justify-center cursor-pointer hover:border-zinc-500 transition-colors" title="Scientific Analyst Profile">
-          <span class="material-symbols-outlined text-zinc-300 text-[18px]">person</span>
         </div>
       </div>
     </div>
@@ -257,26 +248,26 @@
         <div class="p-6 flex flex-col space-y-5">
           <div class="space-y-1.5 pb-4 border-b border-zinc-800">
             <div class="flex items-center justify-between">
-              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">ANALOGUE REGISTRY REF // JEZ-01</span>
-              <span class="font-mono text-[9px] text-zinc-400 px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">ACTIVE LOCK</span>
+              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">MARS // GLOBAL PLANETARY SURVEY</span>
+              <span id="sidebarLockBadge" class="font-mono text-[9px] text-zinc-400 px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">GLOBAL SURVEY</span>
             </div>
-            <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Jezero Crater</h1>
-            <p id="sidebarSubtitle" class="font-sans text-[13px] text-zinc-400 font-normal">Mars · Deltaic Paleolake System (Syrtis Major)</p>
+            <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Mars Global Survey</h1>
+            <p id="sidebarSubtitle" class="font-sans text-[13px] text-zinc-400 font-normal">Select a benchmark landmark from the search bar or click anywhere on the globe or 2D map to probe terrain and sample orbital telemetry.</p>
           </div>
 
           <div class="flex flex-col space-y-2">
             <div class="relative w-full overflow-hidden border border-zinc-800 bg-zinc-950">
-              <img id="sidebarImage" alt="Jezero Crater HiRISE Tile" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/mars.jpg" onerror="this.onerror=null;this.src='../globe/mars.jpg'">
+              <img id="sidebarImage" alt="Mars Global Mosaic" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/mars.jpg" onerror="this.onerror=null;this.src='../globe/mars.jpg'">
               <div id="sidebarSensor" class="absolute top-2 left-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-zinc-300 border border-zinc-800">
-                MRO HiRISE RAW
+                MRO MARCI GLOBAL MOSAIC
               </div>
               <div class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-brand-light border border-zinc-800">
-                0.25 m/px RESOLUTION
+                GLOBAL COVERAGE
               </div>
             </div>
             <div class="flex items-center justify-between font-mono text-[10px] text-zinc-400">
-              <span id="sidebarCoords">COORD: 18.384° N, 77.581° E</span>
-              <span class="text-zinc-500">CALIBRATED NIR</span>
+              <span id="sidebarCoords">COORD: GLOBAL ORBITAL PROJECTION</span>
+              <span class="text-zinc-500">MOLA GLOBAL ELEVATION</span>
             </div>
           </div>
 
@@ -290,36 +281,36 @@
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Surface Slope</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarSlope" class="text-[13px] text-zinc-100 font-medium">12.0°</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Traversable)</span>
+                  <span id="sidebarSlope" class="text-[13px] text-zinc-100 font-medium">11.5°</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Planetary Mean)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Mean Grain Size</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarGrain" class="text-[13px] text-zinc-100 font-medium">0.20 mm</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Clay / Silt)</span>
+                  <span id="sidebarGrain" class="text-[13px] text-zinc-100 font-medium">0.25 mm</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Regolith)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Relief Variance</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarRelief" class="text-[13px] text-zinc-100 font-medium">2.5 km</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Rim to Floor)</span>
+                  <span id="sidebarRelief" class="text-[13px] text-zinc-100 font-medium">3.2 km</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Variance)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Atmospheric Press.</span>
                 <div class="text-right font-mono">
                   <span id="sidebarPress" class="text-[13px] text-zinc-100 font-medium">6.1 mbar</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(CO₂ 95.3%)</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Surface)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Mean Surface Temp</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarTemp" class="text-[13px] text-zinc-100 font-medium">-65.0 °C</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(-110° / +15°)</span>
+                  <span id="sidebarTemp" class="text-[13px] text-zinc-100 font-medium">-63.0 °C</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Surface)</span>
                 </div>
               </div>
             </div>
@@ -329,18 +320,18 @@
           <div class="flex flex-col space-y-2 pt-2 border-t border-zinc-800">
             <div class="flex items-center justify-between">
               <span class="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">CLOSEST EARTH ANALOGUE</span>
-              <span id="analogueScore" class="font-mono text-[10px] text-brand-light font-medium tracking-tight">89% MATCH</span>
+              <span id="analogueScore" class="font-mono text-[10px] text-brand-light font-medium tracking-tight">--% MATCH</span>
             </div>
             <div class="flex flex-col space-y-1.5">
               <div class="flex items-baseline justify-between">
-                <span id="analogueName" class="font-sans text-[15px] font-semibold text-white">Lake Salda, Turkey</span>
-                <span id="analogueCoords" class="font-mono text-[10px] text-zinc-400">37.55° N, 29.71° E</span>
+                <span id="analogueName" class="font-sans text-[15px] font-semibold text-white">Awaiting Target Selection</span>
+                <span id="analogueCoords" class="font-mono text-[10px] text-zinc-400">Select site on globe or map</span>
               </div>
               <div class="w-full bg-zinc-800 h-1 overflow-hidden">
-                <div id="analogueBar" class="bg-brand h-full" style="width: 89%;"></div>
+                <div id="analogueBar" class="bg-brand h-full" style="width: 0%;"></div>
               </div>
               <p id="analogueDesc" class="font-sans text-[12px] text-zinc-400 pt-1 leading-relaxed">
-                Carbonate microbialite shoreline directly mirrors Jezero's ancient river delta and magnesium hydromagnesite sedimentation sequences.
+                Select a landmark or click the globe/map to calculate dual-subspace terrestrial analogue matches.
               </p>
               <div class="pt-2 text-right">
                 <a href="../rankings/rankings.html" class="font-mono text-[10px] text-brand hover:text-brand-light transition-colors">
@@ -385,10 +376,10 @@
           </div>
           <div class="font-mono text-[11px] text-zinc-200 tracking-wider tabular-nums flex items-center gap-2">
             <span class="w-1.5 h-1.5 bg-brand inline-block"></span>
-            <span id="hudCoords">18.384° N, 77.581° E</span>
+            <span id="hudCoords">00.000° N, 00.000° E</span>
             <span class="text-zinc-700">|</span>
             <span class="text-zinc-500">ELEV:</span>
-            <span>-2,540 m</span>
+            <span>0 m</span>
           </div>
         </div>
       </footer>
