@@ -6,7 +6,7 @@
   <title>ARGAL — Mars Terrain Analogue Explorer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
   <script src="../vendor/leaflet/leaflet.js"></script>
@@ -39,6 +39,18 @@
     };
   </script>
   <style>
+    /* Roboto Font - Header, Footer, and Planetary Information Area */
+    header,
+    header *:not(.material-symbols-outlined):not([class*="material-symbols"]),
+    header input,
+    header input::placeholder,
+    footer,
+    footer *:not(.material-symbols-outlined):not([class*="material-symbols"]),
+    .planetary-info,
+    .planetary-info * {
+      font-family: 'Roboto', sans-serif !important;
+    }
+
     @layer base {
       html, body {
         margin: 0;
@@ -228,7 +240,7 @@
       </div>
 
       <!-- Top-Left Telemetry HUD -->
-      <div class="absolute top-6 left-8 pointer-events-none space-y-1.5 z-20">
+      <div class="planetary-info absolute top-6 left-8 pointer-events-none space-y-1.5 z-20">
         <div class="flex items-center gap-2 text-zinc-400 font-mono text-[10px] tracking-[0.16em] uppercase">
           <span class="text-brand inline-block animate-pulse">●</span>
           <span class="text-white font-medium">BODY: MARS (SOL-IV)</span>
