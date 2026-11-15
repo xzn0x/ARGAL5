@@ -6,7 +6,7 @@
   <title>ARGAL — Mars Terrain Analogue Explorer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,400;1,500;1,700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
   <script src="../vendor/leaflet/leaflet.js"></script>
@@ -30,24 +30,32 @@
             }
           },
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Space Grotesk', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
+            sans: ['Roboto', 'sans-serif'],
+            display: ['Roboto', 'sans-serif'],
+            mono: ['Roboto', 'sans-serif']
           }
         }
       }
     };
   </script>
   <style>
-    /* Roboto Font - Header, Footer, and Planetary Information Area */
-    header,
-    header *:not(.material-symbols-outlined):not([class*="material-symbols"]),
-    header input,
-    header input::placeholder,
-    footer,
-    footer *:not(.material-symbols-outlined):not([class*="material-symbols"]),
-    .planetary-info,
-    .planetary-info * {
+    /* Complete Roboto Font Application Across Entire Planetary Explorer */
+    html, body, button, input, select, textarea,
+    h1, h2, h3, h4, h5, h6, p, span, a, div, table, tr, th, td, label, optgroup, option {
+      font-family: 'Roboto', sans-serif !important;
+    }
+
+    *, *::before, *::after {
+      font-family: 'Roboto', sans-serif;
+    }
+
+    .material-symbols-outlined,
+    [class*="material-symbols"] {
+      font-family: 'Material Symbols Outlined' !important;
+    }
+
+    .leaflet-container,
+    .leaflet-container * {
       font-family: 'Roboto', sans-serif !important;
     }
 
@@ -57,7 +65,7 @@
         padding: 0;
         background-color: #000000;
         color: #e5e1e4;
-        font-family: 'Inter', sans-serif;
+        font-family: 'Roboto', sans-serif !important;
         overscroll-behavior: none;
         user-select: none;
       }
@@ -136,7 +144,10 @@
   <header class="fixed top-0 left-0 w-full z-50 bg-black/85 backdrop-blur-md border-b border-zinc-800">
     <div class="h-14 w-full px-6 flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors">ARGAL</a>
+        <div class="flex flex-col justify-center">
+          <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors leading-none">ARGAL</a>
+          <span class="font-bold text-[9px] uppercase tracking-wider text-zinc-400 mt-1 leading-none">Planetary Terrain Analog System</span>
+        </div>
       </div>
 
       <nav class="flex items-center gap-6 sm:gap-8 h-full">
@@ -248,26 +259,26 @@
         <div class="p-6 flex flex-col space-y-5">
           <div class="space-y-1.5 pb-4 border-b border-zinc-800">
             <div class="flex items-center justify-between">
-              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">MARS // GLOBAL PLANETARY SURVEY</span>
-              <span id="sidebarLockBadge" class="font-mono text-[9px] text-zinc-400 px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">GLOBAL SURVEY</span>
+              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">ANALOGUE REGISTRY REF</span>
+              <span class="font-mono text-[9px] text-zinc-400 px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">ACTIVE LOCK</span>
             </div>
-            <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Mars Global Survey</h1>
-            <p id="sidebarSubtitle" class="font-sans text-[13px] text-zinc-400 font-normal">Select a benchmark landmark from the search bar or click anywhere on the globe or 2D map to probe terrain and sample orbital telemetry.</p>
+            <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Jezero Crater</h1>
+            <p id="sidebarSubtitle" class="font-sans text-[13px] text-zinc-400 font-normal">Mars · Deltaic Paleolake System (Syrtis Major)</p>
           </div>
 
           <div class="flex flex-col space-y-2">
             <div class="relative w-full overflow-hidden border border-zinc-800 bg-zinc-950">
-              <img id="sidebarImage" alt="Mars Global Mosaic" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/mars.jpg" onerror="this.onerror=null;this.src='../globe/mars.jpg'">
+              <img id="sidebarImage" alt="Jezero Crater HiRISE Tile" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/mars.jpg" onerror="this.onerror=null;this.src='../globe/mars.jpg'">
               <div id="sidebarSensor" class="absolute top-2 left-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-zinc-300 border border-zinc-800">
-                MRO MARCI GLOBAL MOSAIC
+                MRO HiRISE RAW
               </div>
               <div class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-brand-light border border-zinc-800">
-                GLOBAL COVERAGE
+                0.25 m/px RESOLUTION
               </div>
             </div>
             <div class="flex items-center justify-between font-mono text-[10px] text-zinc-400">
-              <span id="sidebarCoords">COORD: GLOBAL ORBITAL PROJECTION</span>
-              <span class="text-zinc-500">MOLA GLOBAL ELEVATION</span>
+              <span id="sidebarCoords">COORD: 18.384° N, 77.581° E</span>
+              <span class="text-zinc-500">CALIBRATED NIR</span>
             </div>
           </div>
 
@@ -275,42 +286,41 @@
           <div class="flex flex-col space-y-3 pt-1">
             <div class="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em] font-medium flex items-center justify-between">
               <span>TERRAIN PHYSICAL PROFILE</span>
-              <span class="text-zinc-600 text-[9px]">// TELEMETRY</span>
             </div>
             <div class="space-y-1">
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Surface Slope</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarSlope" class="text-[13px] text-zinc-100 font-medium">11.5°</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Planetary Mean)</span>
+                  <span id="sidebarSlope" class="text-[13px] text-zinc-100 font-medium">12.0°</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Traversable)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Mean Grain Size</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarGrain" class="text-[13px] text-zinc-100 font-medium">0.25 mm</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Regolith)</span>
+                  <span id="sidebarGrain" class="text-[13px] text-zinc-100 font-medium">0.20 mm</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Clay / Silt)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Relief Variance</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarRelief" class="text-[13px] text-zinc-100 font-medium">3.2 km</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Variance)</span>
+                  <span id="sidebarRelief" class="text-[13px] text-zinc-100 font-medium">2.5 km</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Rim to Floor)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Atmospheric Press.</span>
                 <div class="text-right font-mono">
                   <span id="sidebarPress" class="text-[13px] text-zinc-100 font-medium">6.1 mbar</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Surface)</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(CO₂ 95.3%)</span>
                 </div>
               </div>
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
                 <span class="font-sans text-[13px] text-zinc-400">Mean Surface Temp</span>
                 <div class="text-right font-mono">
-                  <span id="sidebarTemp" class="text-[13px] text-zinc-100 font-medium">-63.0 °C</span>
-                  <span class="text-[10px] text-zinc-500 ml-1.5">(Mean Surface)</span>
+                  <span id="sidebarTemp" class="text-[13px] text-zinc-100 font-medium">-65.0 °C</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(-110° / +15°)</span>
                 </div>
               </div>
             </div>
@@ -320,25 +330,22 @@
           <div class="flex flex-col space-y-2 pt-2 border-t border-zinc-800">
             <div class="flex items-center justify-between">
               <span class="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">CLOSEST EARTH ANALOGUE</span>
-              <span id="analogueScore" class="font-mono text-[10px] text-brand-light font-medium tracking-tight">--% MATCH</span>
+              <span id="analogueScore" class="font-mono text-[10px] text-brand-light font-medium tracking-tight">89% MATCH</span>
             </div>
             <div class="flex flex-col space-y-1.5">
               <div class="flex items-baseline justify-between">
-                <span id="analogueName" class="font-sans text-[15px] font-semibold text-white">Awaiting Target Selection</span>
-                <span id="analogueCoords" class="font-mono text-[10px] text-zinc-400">Select site on globe or map</span>
+                <span id="analogueName" class="font-sans text-[15px] font-semibold text-white">Lake Salda, Turkey</span>
+                <span id="analogueCoords" class="font-mono text-[10px] text-zinc-400">37.55° N, 29.71° E</span>
               </div>
               <div class="w-full bg-zinc-800 h-1 overflow-hidden">
-                <div id="analogueBar" class="bg-brand h-full" style="width: 0%;"></div>
+                <div id="analogueBar" class="bg-brand h-full" style="width: 89%;"></div>
               </div>
               <p id="analogueDesc" class="font-sans text-[12px] text-zinc-400 pt-1 leading-relaxed">
-                Select a landmark or click the globe/map to calculate dual-subspace terrestrial analogue matches.
+                Carbonate microbialite shoreline directly mirrors Jezero's ancient river delta and magnesium hydromagnesite sedimentation sequences.
               </p>
-              <div class="pt-2 flex items-center justify-between">
-                <a id="btnCardCompare" href="../comparison/comparison.html" class="font-mono text-[10px] text-brand hover:text-brand-light font-semibold transition-colors hidden">
-                  Compare in Studio ↗
-                </a>
-                <a href="../rankings/rankings.html" class="font-mono text-[10px] text-zinc-400 hover:text-zinc-200 transition-colors ml-auto">
-                  Rankings Table →
+              <div class="pt-2 text-right">
+                <a href="../rankings/rankings.html" class="font-mono text-[10px] text-brand hover:text-brand-light transition-colors">
+                  View Full Discovery Rankings Table →
                 </a>
               </div>
             </div>
@@ -362,10 +369,10 @@
       <footer class="absolute bottom-0 left-0 right-0 sm:right-[400px] z-20 pointer-events-auto bg-black/85 backdrop-blur-md border-t border-zinc-800/80 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-4">
           <span class="font-mono text-[10px] text-zinc-500 uppercase tracking-[0.16em] hidden md:inline">SPECTRAL LAYER:</span>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btnLayerVisible" class="py-1 text-white font-mono text-[10px] uppercase tracking-wider bg-transparent border-b-2 border-brand cursor-pointer transition-colors">Visible Albedo (Active)</button>
-            <button type="button" id="btnLayerTopo" class="py-1 text-zinc-400 hover:text-white font-mono text-[10px] uppercase tracking-wider bg-transparent border-b-2 border-transparent transition-colors cursor-pointer">Elevation / MOLA Topo</button>
-            <button type="button" id="btnLayerThermal" class="py-1 text-zinc-400 hover:text-white font-mono text-[10px] uppercase tracking-wider bg-transparent border-b-2 border-transparent transition-colors cursor-pointer">Thermal IR</button>
+          <div class="flex items-center gap-6 sm:gap-8">
+            <button type="button" id="btnLayerVisible" data-layer="visible" class="py-1 text-white font-mono text-[10px] uppercase tracking-wider bg-transparent border-b-2 border-brand cursor-pointer transition-colors">Visible Albedo</button>
+            <button type="button" id="btnLayerTopo" data-layer="topo" class="py-1 text-zinc-400 hover:text-white font-mono text-[10px] uppercase tracking-wider bg-transparent border-b-2 border-transparent transition-colors cursor-pointer">Elevation</button>
+            <button type="button" id="btnLayerThermal" data-layer="thermal" class="py-1 text-zinc-400 hover:text-white font-mono text-[10px] uppercase tracking-wider bg-transparent border-b-2 border-transparent transition-colors cursor-pointer">Thermal IR</button>
           </div>
         </div>
 
@@ -379,10 +386,10 @@
           </div>
           <div class="font-mono text-[11px] text-zinc-200 tracking-wider tabular-nums flex items-center gap-2">
             <span class="w-1.5 h-1.5 bg-brand inline-block"></span>
-            <span id="hudCoords">00.000° N, 00.000° E</span>
+            <span id="hudCoords">18.384° N, 77.581° E</span>
             <span class="text-zinc-700">|</span>
             <span class="text-zinc-500">ELEV:</span>
-            <span>0 m</span>
+            <span>-2,540 m</span>
           </div>
         </div>
       </footer>

@@ -90,7 +90,7 @@
         roughness: 0.65,
         metalness: 0.08,
         layerNameVisible: 'NASA Blue Marble NextGen (500m)',
-        layerNameTopo: 'NASA Blue Marble Topography'
+        layerNameTopo: 'NASA Blue Marble Topographic Elevation & Relief'
       }
     };
 
@@ -260,12 +260,14 @@
 
     function createOrUpdatePlanet(body, layer) {
       currentBody = body;
-      currentLayer = layer || currentLayer || 'visible';
+      currentLayer = layer || currentLayer || (body === 'earth' ? 'topo' : 'visible');
 
       const cfg = TEXTURE_SETS[body] || TEXTURE_SETS.mars;
       const texture = loadTexture(body, currentLayer);
       const bumpTexture = loadBumpTexture(body);
       const isReady = textureReady[`${body}_${currentLayer}`];
+      const isThermal = currentLayer === 'thermal';
+      const isEarthTopo = body === 'earth' && currentLayer === 'topo';
 
       if (!planetMesh) {
         const material = new THREE.MeshStandardMaterial({
@@ -274,8 +276,40 @@
           bumpScale: bumpTexture ? cfg.bumpScale : 0,
           roughness: cfg.roughness,
           metalness: cfg.metalness,
-          color: 0xffffff
+          color: isReady ? 0xffffff : (PLANET_BASE_COLORS[body] || 0xffffff)
         });
+
+        material.userData = { thermal: isThermal, earthTopo: isEarthTopo };
+        material.onBeforeCompile = (shader) => {
+          shader.uniforms.uThermal = { get value() { return material.userData.thermal ? 1.0 : 0.0; } };
+          shader.uniforms.uEarthTopo = { get value() { return material.userData.earthTopo ? 1.0 : 0.0; } };
+          shader.fragmentShader = 'uniform float uThermal;\nuniform float uEarthTopo;\n' + shader.fragmentShader;
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <dithering_fragment>',
+            `#include <dithering_fragment>
+            if (uThermal > 0.5) {
+              float v = clamp(dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
+              vec3 c;
+              if (v < 0.25) {
+                c = mix(vec3(0.04, 0.0, 0.2), vec3(0.1, 0.1, 0.7), v / 0.25);
+              } else if (v < 0.5) {
+                c = mix(vec3(0.1, 0.1, 0.7), vec3(0.85, 0.1, 0.2), (v - 0.25) / 0.25);
+              } else if (v < 0.75) {
+                c = mix(vec3(0.85, 0.1, 0.2), vec3(1.0, 0.65, 0.0), (v - 0.5) / 0.25);
+              } else {
+                c = mix(vec3(1.0, 0.65, 0.0), vec3(1.0, 1.0, 0.95), (v - 0.75) / 0.25);
+              }
+              gl_FragColor = vec4(c, 1.0);
+            } else if (uEarthTopo > 0.5) {
+              float lum = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
+              if (gl_FragColor.b > gl_FragColor.r && gl_FragColor.b > gl_FragColor.g) {
+                gl_FragColor.rgb = mix(vec3(0.02, 0.08, 0.22), vec3(0.08, 0.30, 0.55), lum * 1.5);
+              } else {
+                gl_FragColor.rgb = mix(vec3(0.22, 0.40, 0.20), vec3(0.70, 0.55, 0.35), lum * 1.2);
+              }
+            }`
+          );
+        };
 
         planetMaterial = material;
         planetMesh = new THREE.Mesh(planetGeometry, material);
@@ -283,8 +317,10 @@
         planetMesh.userData.layer = currentLayer;
         planetGroup.add(planetMesh);
       } else {
+        planetMaterial.userData.thermal = isThermal;
+        planetMaterial.userData.earthTopo = isEarthTopo;
         planetMaterial.map = texture;
-        planetMaterial.color.setHex(0xffffff);
+        planetMaterial.color.setHex(isReady ? 0xffffff : (PLANET_BASE_COLORS[body] || 0xffffff));
         planetMaterial.bumpMap = bumpTexture;
         planetMaterial.bumpScale = bumpTexture ? cfg.bumpScale : 0;
         planetMaterial.roughness = cfg.roughness;
@@ -331,7 +367,7 @@
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.font = 'bold 28px "Roboto", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(text, 256, 64, 460);
@@ -620,13 +656,6 @@
 
     function frame(now) {
       if (!renderer) return;
-
-      if (cv) {
-        const rect = cv.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0 && (Math.abs(rect.width - CW) > 1 || cv.width === 0)) {
-          fit();
-        }
-      }
 
       const dt = now - lastTime;
       lastTime = now;
