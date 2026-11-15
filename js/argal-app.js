@@ -638,7 +638,7 @@
 
     if (!earthSite) {
       if (sidebarImage) {
-        sidebarImage.src = '../globe/earth.jpg';
+        sidebarImage.src = '../globe/earth.png';
         sidebarImage.alt = 'Earth Global Mosaic';
       }
       if (sidebarSensor) {
