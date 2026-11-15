@@ -146,7 +146,6 @@
       <div class="flex items-center gap-2">
         <div class="flex flex-col justify-center">
           <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors leading-none">ARGAL</a>
-          <span class="font-bold text-[9px] uppercase tracking-wider text-zinc-400 mt-1 leading-none">Planetary Terrain Analog System</span>
         </div>
       </div>
 
@@ -158,13 +157,18 @@
         <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../rankings/rankings.html">Rankings</a>
       </nav>
 
-      <div class="flex items-center gap-6">
-        <div class="relative hidden lg:flex items-center">
-          <span class="material-symbols-outlined text-zinc-400 text-[16px] absolute left-0">search</span>
-          <input id="siteSearchInput" class="bg-transparent font-sans text-xs text-white placeholder:text-zinc-500 pl-6 pr-6 py-1 focus:outline-none w-60 border-b border-zinc-800 focus:border-zinc-500 transition-colors" placeholder="Jump to crater or basin..." type="text" autocomplete="off">
+      <div class="relative flex items-center gap-2">
+        <div class="relative hidden md:flex items-center">
+          <span class="material-symbols-outlined text-zinc-400 text-[16px] absolute left-0 pointer-events-none">search</span>
+          <input id="siteSearchInput" class="bg-transparent font-sans text-xs text-white placeholder:text-zinc-500 pl-6 pr-6 py-1 focus:outline-none w-52 sm:w-56 border-b border-zinc-800 focus:border-zinc-500 transition-colors" placeholder="Jump to crater or basin..." type="text" autocomplete="off">
           <button type="button" id="searchClearBtn" class="absolute right-6 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center text-zinc-400 hover:text-white font-mono text-[11px] rounded-full cursor-pointer hidden z-20" title="Clear selection">✕</button>
           <span class="font-mono text-[9px] text-zinc-500 px-1 py-0.5 bg-zinc-900 border border-zinc-800 ml-1">/</span>
         </div>
+        <button type="button" id="searchLocationsBtn" class="hidden md:flex items-center gap-1.5 font-mono text-[11px] text-zinc-100 hover:text-white border border-zinc-700 hover:border-brand px-2.5 py-1 rounded-xs cursor-pointer transition-colors shadow-md select-none" style="background-color: #14151b !important; opacity: 1 !important;" title="See already uploaded locations">
+          <span class="material-symbols-outlined text-[15px] text-brand">list</span>
+          <span class="font-medium">Locations</span>
+          <span class="material-symbols-outlined text-[15px] text-zinc-400">arrow_drop_down</span>
+        </button>
       </div>
     </div>
   </header>
@@ -247,7 +251,6 @@
           <span class="text-zinc-200 inline-block animate-pulse">●</span>
           <span class="text-white font-medium">BODY: MOON (LUNA)</span>
           <span class="text-zinc-600">/</span>
-          <span class="text-zinc-400">EPHEMERIS: J2000</span>
         </div>
         <div class="font-mono text-[12px] text-zinc-300 tracking-wider">
           RADIUS: 1,737.4 KM <span class="text-zinc-600">·</span> SOLAR FLUX: 1,361 W/m² <span class="text-zinc-600">·</span> GRAVITY: 0.166 g
@@ -259,7 +262,7 @@
         <div class="p-6 flex flex-col space-y-5">
           <div class="space-y-1.5 pb-4 border-b border-zinc-800">
             <div class="flex items-center justify-between">
-              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">MOON // GLOBAL PLANETARY SURVEY</span>
+              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">MOON</span>
               <span id="sidebarLockBadge" class="font-mono text-[9px] text-zinc-400 px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">GLOBAL SURVEY</span>
             </div>
             <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Lunar Global Survey</h1>
@@ -269,16 +272,9 @@
           <div class="flex flex-col space-y-2">
             <div class="relative w-full overflow-hidden border border-zinc-800 bg-zinc-950">
               <img id="sidebarImage" alt="Moon Global Mosaic" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/moon.jpg" onerror="this.onerror=null;this.src='../globe/moon.jpg'">
-              <div id="sidebarSensor" class="absolute top-2 left-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-zinc-300 border border-zinc-800">
-                LRO WAC GLOBAL MOSAIC
-              </div>
-              <div class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-brand-light border border-zinc-800">
-                GLOBAL COVERAGE
-              </div>
             </div>
             <div class="flex items-center justify-between font-mono text-[10px] text-zinc-400">
               <span id="sidebarCoords">COORD: GLOBAL ORBITAL PROJECTION</span>
-              <span class="text-zinc-500">LOLA GLOBAL ELEVATION</span>
             </div>
           </div>
 
@@ -286,7 +282,6 @@
           <div class="flex flex-col space-y-3 pt-1">
             <div class="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em] font-medium flex items-center justify-between">
               <span>TERRAIN PHYSICAL PROFILE</span>
-              <span class="text-zinc-600 text-[9px]">// TELEMETRY</span>
             </div>
             <div class="space-y-1">
               <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
@@ -362,10 +357,6 @@
             <span>Compare Moon &amp; Earth Terrains</span>
             <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
           </button>
-          <div class="flex justify-between items-center pt-3 font-mono text-[10px] text-zinc-500">
-            <span>SENSOR STATUS: NOMINAL</span>
-            <span>LATENCY: 1.3s LIGHT</span>
-          </div>
         </div>
       </aside>
 

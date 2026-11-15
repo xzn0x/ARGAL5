@@ -82,9 +82,9 @@
         layerNameTopo: 'NASA MGS MOLA Topography Elevation (463m)'
       },
       earth: {
-        visible: TEXTURE_BASE + 'earth.png',
-        topo: TEXTURE_BASE + 'earth.png',
-        fallback: TEXTURE_BASE + 'earth.png',
+        visible: TEXTURE_BASE + 'earth.jpg',
+        topo: TEXTURE_BASE + 'earth.jpg',
+        fallback: TEXTURE_BASE + 'earth.jpg',
         bump: null,
         bumpScale: 0,
         roughness: 0.65,

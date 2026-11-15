@@ -495,7 +495,7 @@
     // 1. Unselected / Global Survey Mode
     if (!site) {
       const refEl = document.getElementById('sidebarRef');
-      if (refEl) refEl.textContent = `${currentBody.toUpperCase()} // GLOBAL PLANETARY SURVEY`;
+      if (refEl) refEl.textContent = currentBody.toUpperCase();
       if (lockBadge) lockBadge.textContent = 'GLOBAL SURVEY';
 
       const titleEl = document.getElementById('sidebarTitle');
@@ -544,7 +544,7 @@
     // 2. Specific Site Selected Mode
     const refEl = document.getElementById('sidebarRef');
     if (refEl) {
-      refEl.textContent = site.ref_code ? `ANALOGUE REGISTRY REF // ${site.ref_code}` : `ANALOGUE REGISTRY REF // ${currentBody.toUpperCase().slice(0, 3)}-LOC`;
+      refEl.textContent = currentBody.toUpperCase();
     }
     if (lockBadge) lockBadge.textContent = 'ACTIVE LOCK';
 
@@ -638,14 +638,14 @@
 
     if (!earthSite) {
       if (sidebarImage) {
-        sidebarImage.src = '../globe/earth.png';
+        sidebarImage.src = '../globe/earth.jpg';
         sidebarImage.alt = 'Earth Global Mosaic';
       }
       if (sidebarSensor) {
         sidebarSensor.textContent = 'MODIS TERRA / AQUA GLOBAL MOSAIC';
       }
       if (refEl) {
-        refEl.textContent = 'EARTH // GLOBAL ANALOGUE SURVEY';
+        refEl.textContent = 'EARTH';
       }
       if (titleEl) {
         titleEl.textContent = 'Global Analogue Survey';
@@ -694,7 +694,7 @@
 
     // Ref code
     if (refEl) {
-      refEl.textContent = earthSite.ref_code ? `ANALOGUE REGISTRY REF // ${earthSite.ref_code}` : 'ANALOGUE REGISTRY REF // TER-01';
+      refEl.textContent = 'EARTH';
     }
 
     // Title & Subtitle
@@ -810,14 +810,17 @@
     });
   }
 
-  // Autocomplete search bar with clear button and selection reset
+  // Autocomplete search bar with clear button, uploaded locations list and selection reset
   function initSearchBar(body, onSelect) {
     const searchInput = document.getElementById('siteSearchInput');
     if (!searchInput) return;
 
+    const sites = getSites(body);
+    const locationsBtn = document.getElementById('searchLocationsBtn');
     const parent = searchInput.parentElement;
-    if (parent && !parent.classList.contains('relative')) {
-      parent.classList.add('relative');
+    const container = (locationsBtn && locationsBtn.parentElement) || parent;
+    if (container && !container.classList.contains('relative')) {
+      container.classList.add('relative');
     }
 
     let clearBtn = document.getElementById('searchClearBtn');
@@ -835,16 +838,17 @@
     if (!dropdown) {
       dropdown = document.createElement('div');
       dropdown.id = 'searchDropdown';
-      dropdown.className = 'absolute top-full left-0 w-80 mt-1 max-h-72 overflow-y-auto bg-zinc-950/95 backdrop-blur-xl border border-zinc-800 rounded-sm shadow-2xl z-50 hidden';
-      parent.appendChild(dropdown);
+      dropdown.className = 'absolute top-full right-0 w-80 sm:w-96 mt-2 max-h-84 overflow-y-auto border border-zinc-700 rounded shadow-2xl z-[100] hidden divide-y divide-zinc-800';
+      container.appendChild(dropdown);
     }
+    dropdown.style.cssText = 'background-color: #0c0d12 !important; opacity: 1 !important; z-index: 100 !important;';
 
-    const sites = getSites(body);
-
-    function clearSelection() {
+    function clearSelection(keepDropdownOpen = false) {
       searchInput.value = '';
       clearBtn.classList.add('hidden');
-      dropdown.classList.add('hidden');
+      if (!keepDropdownOpen) {
+        dropdown.classList.add('hidden');
+      }
       currentTargetSite = null;
 
       if (globe) {
@@ -883,46 +887,96 @@
         btnCardCompare.href = '../comparison/comparison.html';
         btnCardCompare.classList.add('hidden');
       }
+
+      if (keepDropdownOpen) {
+        renderLocationsList(sites, true);
+      }
     }
 
     clearBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      clearSelection();
+      clearSelection(true);
       searchInput.focus();
     });
 
-    function filterAndRender(query) {
-      const q = (query || '').trim();
-      if (!q) {
-        clearBtn.classList.add('hidden');
-        clearSelection();
-        return;
-      }
-
-      clearBtn.classList.remove('hidden');
-      const lowerQ = q.toLowerCase();
-      const filtered = sites.filter(s => s.name.toLowerCase().includes(lowerQ) || (s.desc && s.desc.toLowerCase().includes(lowerQ)));
-
-      if (filtered.length === 0) {
-        dropdown.innerHTML = '<div class="p-3 text-[11px] text-zinc-500 font-mono">No matching planetary landmarks found</div>';
+    function renderLocationsList(items, isFullList, query = '') {
+      if (!items || items.length === 0) {
+        dropdown.innerHTML = `
+          <div class="p-4 text-center space-y-2">
+            <div class="text-[11px] text-zinc-400 font-mono">No matching locations found for "${query}"</div>
+            <button type="button" id="btnShowAllUploaded" class="px-3 py-1 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-brand text-[10px] font-mono rounded cursor-pointer transition-colors">
+              Show all ${sites.length} uploaded locations
+            </button>
+          </div>
+        `;
+        const btnShowAll = dropdown.querySelector('#btnShowAllUploaded');
+        if (btnShowAll) {
+          btnShowAll.addEventListener('click', (e) => {
+            e.stopPropagation();
+            searchInput.value = '';
+            clearBtn.classList.add('hidden');
+            renderLocationsList(sites, true);
+            searchInput.focus();
+          });
+        }
         dropdown.classList.remove('hidden');
         return;
       }
 
-      dropdown.innerHTML = filtered.map(s => `
-        <div class="search-item px-3 py-2 border-b border-zinc-800/60 hover:bg-zinc-800/60 cursor-pointer transition-colors" data-name="${s.name}">
-          <div class="flex items-center justify-between">
-            <span class="font-sans text-[12px] text-white font-medium">${s.name}</span>
-            <span class="font-mono text-[9px] text-brand-light">${s.ref_code || ''}</span>
+      const headerHtml = isFullList ? `
+        <div class="px-3 py-2.5 border-b border-zinc-800 flex items-center justify-between sticky top-0 z-10" style="background-color: #14151b !important; opacity: 1 !important;">
+          <div class="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-100 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-brand"></span>
+            <span>UPLOADED LOCATIONS</span>
           </div>
-          <div class="font-mono text-[10px] text-zinc-400 pt-0.5">
-            ${Math.abs(s.lat).toFixed(1)}°${s.lat >= 0 ? 'N' : 'S'}, ${Math.abs(s.lon).toFixed(1)}°${s.lon >= 0 ? 'E' : 'W'}
+          <span class="font-mono text-[9px] text-brand-light font-medium bg-[#221c15] border border-brand/40 px-2 py-0.5 rounded">${items.length} SITES</span>
+        </div>
+      ` : `
+        <div class="px-3 py-2.5 border-b border-zinc-800 flex items-center justify-between sticky top-0 z-10" style="background-color: #14151b !important; opacity: 1 !important;">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-200 font-medium">SEARCH RESULTS (${items.length})</span>
+          <button type="button" id="btnShowAllUploaded" class="font-mono text-[9px] text-brand hover:underline cursor-pointer bg-transparent border-0 p-0 font-medium">View All Uploaded (${sites.length}) →</button>
+        </div>
+      `;
+
+      const itemsHtml = items.map(s => `
+        <div class="search-item px-3 py-2.5 cursor-pointer transition-colors border-b border-zinc-800/80" style="background-color: #0c0d12 !important; opacity: 1 !important;" data-name="${s.name}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-sans text-[12px] text-white font-medium flex items-center gap-1.5 truncate">
+              <span class="text-brand text-[10px]">●</span>
+              <span class="truncate">${s.name}</span>
+            </div>
+            <span class="font-mono text-[9px] text-brand-light bg-[#171821] px-1.5 py-0.5 rounded border border-zinc-700 shrink-0">${s.ref_code || (s.body ? s.body.toUpperCase().slice(0,3) : '')}</span>
           </div>
+          <div class="flex items-center justify-between font-mono text-[10px] text-zinc-400 pt-1">
+            <span>${Math.abs(s.lat).toFixed(2)}°${s.lat >= 0 ? 'N' : 'S'}, ${Math.abs(s.lon).toFixed(2)}°${s.lon >= 0 ? 'E' : 'W'}</span>
+            ${s.featured ? '<span class="text-[9px] text-amber-400 font-sans font-medium">★ Benchmark Target</span>' : ''}
+          </div>
+          ${s.desc ? `<div class="font-sans text-[11px] text-zinc-400 truncate pt-1 leading-tight">${s.desc}</div>` : ''}
         </div>
       `).join('');
 
+      dropdown.innerHTML = headerHtml + itemsHtml;
+
+      const btnShowAll = dropdown.querySelector('#btnShowAllUploaded');
+      if (btnShowAll) {
+        btnShowAll.addEventListener('click', (e) => {
+          e.stopPropagation();
+          searchInput.value = '';
+          clearBtn.classList.add('hidden');
+          renderLocationsList(sites, true);
+          searchInput.focus();
+        });
+      }
+
       dropdown.querySelectorAll('.search-item').forEach(item => {
-        item.addEventListener('click', () => {
+        item.addEventListener('mouseenter', () => {
+          item.style.setProperty('background-color', '#1c1d27', 'important');
+        });
+        item.addEventListener('mouseleave', () => {
+          item.style.setProperty('background-color', '#0c0d12', 'important');
+        });
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
           const name = item.dataset.name;
           const s = sites.find(x => x.name === name);
           if (s && typeof onSelect === 'function') {
@@ -937,15 +991,48 @@
       dropdown.classList.remove('hidden');
     }
 
+    function filterAndRender(query) {
+      const q = (query || '').trim();
+      if (!q) {
+        clearBtn.classList.add('hidden');
+        renderLocationsList(sites, true);
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      const lowerQ = q.toLowerCase();
+      const filtered = sites.filter(s => s.name.toLowerCase().includes(lowerQ) || (s.desc && s.desc.toLowerCase().includes(lowerQ)));
+      renderLocationsList(filtered, false, q);
+    }
+
     searchInput.addEventListener('input', e => filterAndRender(e.target.value));
     searchInput.addEventListener('focus', () => {
       if (searchInput.value.trim()) {
         filterAndRender(searchInput.value);
+      } else {
+        renderLocationsList(sites, true);
       }
     });
 
+    if (locationsBtn) {
+      locationsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!dropdown.classList.contains('hidden')) {
+          dropdown.classList.add('hidden');
+        } else {
+          searchInput.value = '';
+          clearBtn.classList.add('hidden');
+          renderLocationsList(sites, true);
+        }
+      });
+    }
+
     document.addEventListener('click', e => {
-      if (!searchInput.contains(e.target) && !dropdown.contains(e.target) && !clearBtn.contains(e.target)) {
+      const isInside = searchInput.contains(e.target) || 
+                       dropdown.contains(e.target) || 
+                       clearBtn.contains(e.target) || 
+                       (locationsBtn && locationsBtn.contains(e.target));
+      if (!isInside) {
         dropdown.classList.add('hidden');
       }
     });
@@ -955,8 +1042,9 @@
         e.preventDefault();
         searchInput.focus();
         searchInput.select();
-      } else if (e.key === 'Escape' && document.activeElement === searchInput) {
-        clearSelection();
+        renderLocationsList(sites, true);
+      } else if (e.key === 'Escape' && (document.activeElement === searchInput || !dropdown.classList.contains('hidden'))) {
+        dropdown.classList.add('hidden');
         searchInput.blur();
       }
     });
