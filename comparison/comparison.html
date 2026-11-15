@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARGAL — Planetary Analogue Comparison Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#df8464',
+              light: '#ffd7c8',
+              dark: '#a3482a'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #050608;
+        color: #e5e1e4;
+        font-family: 'Inter', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090c14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#050608] text-zinc-200 flex flex-col">
+
+  <!-- Top App Navigation Bar -->
+  <header class="w-full bg-[#0a0a0c]/95 backdrop-blur-md border-b border-zinc-800 z-40 sticky top-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center gap-3">
+        <a href="../index.html" class="flex items-center gap-2">
+          <img src="../assets/argal-logo.png" alt="ARGAL Logo" class="h-6 w-auto" onerror="this.onerror=null;this.src='../assets/argal-symbol.png'">
+        </a>
+        <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors">ARGAL</a>
+        <span class="text-zinc-600 font-mono">/</span>
+        <span class="font-mono text-zinc-400 tracking-wider uppercase hidden sm:inline text-[11px]">Planetary Terrain Analogue System</span>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex items-center gap-6 sm:gap-8 h-full">
+        <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../moon/moon.html">Moon</a>
+        <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../mars/mars.html">Mars</a>
+        <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../earth/earth.html">Earth</a>
+        <a aria-current="page" class="font-sans text-[13px] tracking-wider uppercase py-4 text-white font-medium border-b-2 border-brand transition-colors relative" href="#">Comparison</a>
+        <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../rankings/rankings.html">Rankings</a>
+      </nav>
+
+      <!-- Live Clock -->
+      <div class="hidden lg:flex items-center font-mono text-[11px] text-zinc-400 tracking-wider">
+        <span id="utcClock">UTC 2026-11-15 00:00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Comparison Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    
+    <!-- Section Header Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/80">
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-brand font-medium">
+          COMPARISON STUDIO › PLANETARY ANALOGUE SIMULATION
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight pt-1">
+          Planetary Comparison Studio
+        </h1>
+        <p class="font-sans text-[13px] text-zinc-400 pt-0.5">
+          Cross-body multi-dimensional scientific comparison, rover hardware compatibility, and pre-mission field trial validation.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="button" id="btnExportCompReport" class="px-4 py-2 bg-brand hover:bg-brand-light text-black font-sans text-xs uppercase tracking-wider font-semibold transition-colors rounded-xs shadow-md flex items-center gap-2 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">download</span>
+          <span>Export Dossier ↓</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cross-Comparator Control Bar -->
+    <div class="p-4 sm:p-5 bg-[#0a0a0c] border border-zinc-800 rounded-sm shadow-xl">
+      <div class="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] items-center gap-4">
+        
+        <!-- Target Region (Mars or Moon) -->
+        <div class="p-4 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-400">TARGET REGION (MOON / MARS)</span>
+            <span id="compSiteABody" class="font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 bg-red-950/80 text-red-400 border border-red-800/80 rounded-xs">MARS</span>
+          </div>
+          <select id="compOriginSelect" class="w-full bg-zinc-900 border border-zinc-700 text-white font-sans text-sm font-semibold py-2 px-3 rounded-xs focus:border-brand focus:outline-none cursor-pointer">
+            <!-- Populated dynamically via JS -->
+          </select>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-mono text-[10px] text-zinc-500">Planetary Surface Reference</span>
+            <a id="btnViewTargetGlobe" href="../mars/mars.html" class="font-mono text-[10px] text-brand hover:text-brand-light transition-colors">View on 3D Globe ↗</a>
+          </div>
+        </div>
+
+        <!-- VS Badge Indicator -->
+        <div class="flex items-center justify-center">
+          <div class="w-10 h-10 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center font-mono text-xs text-brand font-bold shadow-inner">
+            ⇄
+          </div>
+        </div>
+
+        <!-- Earth Analogue Testbed -->
+        <div class="p-4 bg-zinc-950/80 border border-zinc-800/80 rounded-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-400">EARTH ANALOGUE TESTBED</span>
+            <span id="compSiteBBody" class="font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 rounded-xs">EARTH ANALOGUE</span>
+          </div>
+          <select id="compTargetSelect" class="w-full bg-zinc-900 border border-zinc-700 text-white font-sans text-sm font-semibold py-2 px-3 rounded-xs focus:border-brand focus:outline-none cursor-pointer">
+            <!-- Populated dynamically via JS -->
+          </select>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-mono text-[10px] text-zinc-500">Terrestrial Validation Site</span>
+            <a id="btnViewAnalogueGlobe" href="../earth/earth.html" class="font-mono text-[10px] text-emerald-400 hover:text-emerald-300 transition-colors">Inspect on Earth Globe ↗</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Quick KPI Matrix Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1">
+        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-wider block">Scenario Fidelity</span>
+        <span id="kpiSimilarityScore" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-400">94%</span>
+        <span id="kpiSimilarityNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Strong Morphological Match</span>
+      </div>
+
+      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1">
+        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-wider block">Atmospheric Delta</span>
+        <span id="kpiPressureDelta" class="font-mono text-2xl sm:text-3xl font-bold text-white">Δ 874 mbar</span>
+        <span id="kpiPressureNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Vacuum / Thin Air Barrier</span>
+      </div>
+
+      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1">
+        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-wider block">Rover Traversability</span>
+        <span id="kpiRoverScore" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-400">92 / 100</span>
+        <span id="kpiRoverNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">High Mobility Validated</span>
+      </div>
+
+      <div class="p-4 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-1">
+        <span class="font-mono text-[10px] uppercase text-zinc-400 tracking-wider block">Field Test Readiness</span>
+        <span id="kpiTestScore" class="font-mono text-2xl sm:text-3xl font-bold text-brand-light">98%</span>
+        <span id="kpiTestNote" class="font-sans text-[11px] text-zinc-400 block pt-0.5">Optimal Pre-Mission Simulation</span>
+      </div>
+    </div>
+
+    <!-- 4 Detailed Scientific Review Sections -->
+    <div class="space-y-6">
+
+      <!-- Section 01: Geomorphological & Mineralogical Alignments -->
+      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-zinc-800/80">
+          <span class="font-mono text-xs font-bold px-2 py-0.5 bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 rounded-xs">01</span>
+          <div>
+            <h3 class="font-sans text-[15px] font-semibold text-white">Geomorphological &amp; Mineralogical Alignments</h3>
+            <p class="font-sans text-[12px] text-zinc-400">Shared geomorphological, mineralogical, and terrain alignments for Earth-based mission validation</p>
+          </div>
+        </div>
+        <div id="compSimilaritiesList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Populated via JS -->
+        </div>
+      </section>
+
+      <!-- Section 02: Physical Discrepancies & Engineering Workarounds -->
+      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-zinc-800/80">
+          <span class="font-mono text-xs font-bold px-2 py-0.5 bg-amber-950/80 text-amber-400 border border-amber-800/80 rounded-xs">02</span>
+          <div>
+            <h3 class="font-sans text-[15px] font-semibold text-white">Physical Discrepancies &amp; Engineering Workarounds</h3>
+            <p class="font-sans text-[12px] text-zinc-400">Gravity disparity, atmospheric vacuum, thermal extremes, and required test engineering adjustments</p>
+          </div>
+        </div>
+        <div id="compUnmatchedList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Populated via JS -->
+        </div>
+      </section>
+
+      <!-- Section 03: Rover Hardware Compatibility & Traversability -->
+      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-zinc-800/80">
+          <span class="font-mono text-xs font-bold px-2 py-0.5 bg-blue-950/80 text-blue-400 border border-blue-800/80 rounded-xs">03</span>
+          <div>
+            <h3 class="font-sans text-[15px] font-semibold text-white">Rover Hardware Compatibility &amp; Traversability</h3>
+            <p class="font-sans text-[12px] text-zinc-400">Wheel grouser traction, obstacle clearance, drawbar pull, and tested robotic architectures</p>
+          </div>
+        </div>
+        <div id="compRoverTelemetry">
+          <!-- Populated via JS -->
+        </div>
+      </section>
+
+      <!-- Section 04: Pre-Mission Field Protocols -->
+      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-zinc-800/80">
+          <span class="font-mono text-xs font-bold px-2 py-0.5 bg-brand/20 text-brand-light border border-brand/40 rounded-xs">04</span>
+          <div>
+            <h3 class="font-sans text-[15px] font-semibold text-white">Pre-Mission Earth Field Experiments &amp; Simulation Protocols</h3>
+            <p class="font-sans text-[12px] text-zinc-400">Actionable terrestrial protocols: core drilling, autonomous route execution, and spectrometer calibration</p>
+          </div>
+        </div>
+        <div id="compMissionExperiments" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Populated via JS -->
+        </div>
+      </section>
+
+      <!-- Telemetry Cross-Comparison Data Table -->
+      <section class="p-5 sm:p-6 bg-[#0a0a0c] border border-zinc-800 rounded-sm space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
+          <div>
+            <h3 class="font-sans text-[15px] font-semibold text-white">Environmental Telemetry Cross-Comparison</h3>
+            <p class="font-sans text-[12px] text-zinc-400">Normalized physical sensor metrics and cross-body delta calculation</p>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-500 uppercase">Dual-Subspace Telemetry</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-zinc-800 font-mono text-[10px] uppercase text-zinc-400 tracking-wider">
+                <th class="py-2.5 px-3">Parameter</th>
+                <th class="py-2.5 px-3">Target Value</th>
+                <th class="py-2.5 px-3">Earth Analogue Value</th>
+                <th class="py-2.5 px-3">Environmental Delta (Δ)</th>
+              </tr>
+            </thead>
+            <tbody id="telemetryTableBody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full bg-[#0a0a0c] border-t border-zinc-800/80 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-zinc-500">
+      <div>ARGAL · Planetary Terrain Analogue System · NASA Trek &amp; ESRI Integrated</div>
+      <div>Dual-Subspace k-NN Matching · Empirical Pre-Mission Validation Engine</div>
+    </div>
+  </footer>
+
+  <script src="../js/argal-data.js"></script>
+  <script src="../js/argal-app.js"></script>
+</body>
+</html>

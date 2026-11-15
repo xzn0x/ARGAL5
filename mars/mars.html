@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARGAL — Mars Terrain Analogue Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+  <script src="../vendor/leaflet/leaflet.js"></script>
+  <script src="../vendor/three/three.min.js"></script>
+  <script>
+    if (!window.THREE) {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#d97706',
+              light: '#ffb77d',
+              dark: '#92400e'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #000000;
+        color: #e5e1e4;
+        font-family: 'Inter', sans-serif;
+        overscroll-behavior: none;
+        user-select: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 2px;
+    }
+    /* 2D NASA Trek Marker Pin */
+    .argal-map-pin {
+      position: relative;
+      width: 28px;
+      height: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8));
+      user-select: none;
+    }
+    .argal-map-pin-body {
+      width: 24px;
+      height: 24px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: #df8464;
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .argal-map-pin-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+    .argal-map-pin-pulse {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translate(-50%, 50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #f59e0b;
+      animation: argalPinPulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes argalPinPulse {
+      0% { transform: translate(-50%, 50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(-50%, 50%) scale(1.6); opacity: 0; }
+    }
+    .argal-landmark-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d97706;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 6px rgba(217, 119, 6, 0.8);
+      cursor: pointer;
+    }
+    #map2D .leaflet-container {
+      background: #050608 !important;
+    }
+  </style>
+</head>
+<body class="bg-black text-zinc-200 antialiased select-none font-sans">
+  <header class="fixed top-0 left-0 w-full z-50 bg-black/85 backdrop-blur-md border-b border-zinc-800">
+    <div class="h-14 w-full px-6 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <a href="../index.html" class="font-display text-[15px] uppercase text-white tracking-[0.2em] font-bold hover:text-brand-light transition-colors">ARGAL</a>
+        <span class="text-zinc-600 font-mono">/</span>
+        <span class="font-mono text-zinc-400 tracking-wider uppercase hidden sm:inline text-[11px]">Planetary Terrain Analogue System</span>
+      </div>
+
+      <nav class="flex items-center gap-6 sm:gap-8 h-full">
+        <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../moon/moon.html">Moon</a>
+        <a aria-current="page" class="font-sans text-[13px] tracking-wider uppercase py-4 text-white font-medium border-b-2 border-brand transition-colors relative" href="#">Mars</a>
+        <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../earth/earth.html">Earth</a>
+        <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../comparison/comparison.html">Comparison</a>
+        <a class="font-sans text-[13px] tracking-wider uppercase py-4 text-zinc-400 hover:text-white transition-colors" href="../rankings/rankings.html">Rankings</a>
+      </nav>
+
+      <div class="flex items-center gap-6">
+        <div class="relative hidden lg:flex items-center">
+          <span class="material-symbols-outlined text-zinc-400 text-[16px] absolute left-0">search</span>
+          <input id="siteSearchInput" class="bg-transparent font-sans text-xs text-white placeholder:text-zinc-500 pl-6 pr-6 py-1 focus:outline-none w-60 border-b border-zinc-800 focus:border-zinc-500 transition-colors" placeholder="Jump to crater or terrain..." type="text" autocomplete="off">
+          <button type="button" id="searchClearBtn" class="absolute right-6 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center text-zinc-400 hover:text-white font-mono text-[11px] rounded-full cursor-pointer hidden z-20" title="Clear selection">✕</button>
+          <span class="font-mono text-[9px] text-zinc-500 px-1 py-0.5 bg-zinc-900 border border-zinc-800 ml-1">/</span>
+        </div>
+        <div class="hidden md:flex items-center gap-2 text-zinc-400 font-mono text-[11px] tabular-nums">
+          <span class="w-1.5 h-1.5 bg-brand inline-block animate-pulse"></span>
+          <span id="utcClock">UTC 2026-11-14 19:42:00</span>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700/60 flex items-center justify-center cursor-pointer hover:border-zinc-500 transition-colors" title="Scientific Analyst Profile">
+          <span class="material-symbols-outlined text-zinc-300 text-[18px]">person</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-14 bg-black min-h-screen">
+    <div class="flex flex-col w-full relative overflow-hidden select-none bg-black" style="min-height: calc(100vh - 3.5rem);">
+      
+      <!-- Central Viewport: Reticle Grid & 3D Interactive Globe -->
+      <div class="absolute inset-0 w-full h-full pointer-events-auto bg-black overflow-hidden flex items-center justify-center">
+        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern height="160" id="reticle-grid" patternUnits="userSpaceOnUse" width="160">
+              <path d="M 160 0 L 0 0 0 160" fill="none" stroke="#1f1f23" stroke-width="0.5"></path>
+              <circle cx="80" cy="80" fill="#2d2d32" r="1"></circle>
+            </pattern>
+          </defs>
+          <rect fill="url(#reticle-grid)" height="100%" width="100%"></rect>
+        </svg>
+
+        <!-- Circular Glowing Planetary Globe Frame -->
+        <div id="globeReticleContainer" class="relative flex items-center justify-center w-full h-full pr-0 sm:pr-[400px]">
+          <div class="relative w-[340px] h-[340px] sm:w-[600px] sm:h-[600px] lg:w-[680px] lg:h-[680px] xl:w-[720px] xl:h-[720px] flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-brand/15 via-transparent to-sky-400/10 blur-2xl pointer-events-none scale-105"></div>
+
+            <div class="relative w-full h-full rounded-full overflow-hidden shadow-[0_0_90px_rgba(217,119,6,0.18)]">
+              <canvas id="marsGlobe" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+            </div>
+
+            <div class="absolute inset-0 rounded-full border border-white/5 pointer-events-none scale-110"></div>
+            <div class="absolute inset-0 rounded-full border border-dashed border-white/10 pointer-events-none scale-125"></div>
+          </div>
+        </div>
+
+        <!-- 2D High-Resolution Surface Map Viewport -->
+        <div id="map2D" class="absolute inset-0 z-15 w-full h-full pr-0 sm:pr-[400px] bg-[#050608]" style="display:none;"></div>
+
+        <!-- Floating Controls: Mode Switch, Zoom, Reset, AutoRotate, Landmarks Toggle -->
+        <div class="absolute bottom-20 left-8 z-30 flex items-center gap-1.5 pointer-events-auto bg-black/80 backdrop-blur-md p-1.5 border border-zinc-800 rounded-full shadow-2xl">
+          <!-- 3D Globe / 2D Map Mode Switch -->
+          <div class="flex items-center bg-zinc-900/90 rounded-full p-0.5 border border-zinc-700/80">
+            <button type="button" id="btnMode3D" class="px-2.5 h-7 rounded-full font-mono text-[10px] transition-colors cursor-pointer bg-brand text-black font-semibold flex items-center gap-1" title="3D Planetary Globe View">
+              <span>🌐</span>
+              <span>3D Globe</span>
+            </button>
+            <button type="button" id="btnMode2D" class="px-2.5 h-7 rounded-full font-mono text-[10px] transition-colors cursor-pointer text-zinc-400 hover:text-white flex items-center gap-1" title="2D High-Resolution Planetary Surface Map">
+              <span>🗺️</span>
+              <span>2D Map</span>
+            </button>
+          </div>
+          <div class="w-px h-4 bg-zinc-800"></div>
+          <button type="button" id="btnZoomIn" class="w-8 h-8 rounded-full hover:bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white font-mono text-base transition-colors cursor-pointer" title="Zoom In">+</button>
+          <button type="button" id="btnZoomOut" class="w-8 h-8 rounded-full hover:bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white font-mono text-base transition-colors cursor-pointer" title="Zoom Out">−</button>
+          <div class="w-px h-4 bg-zinc-800"></div>
+          <button type="button" id="btnResetGlobe" class="w-8 h-8 rounded-full hover:bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white font-mono text-sm transition-colors cursor-pointer" title="Recenter View">⌖</button>
+          <button type="button" id="btnAutoRotate" class="w-8 h-8 rounded-full hover:bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white font-mono text-sm transition-colors cursor-pointer" title="Toggle Auto-Rotation">↻</button>
+          <div class="w-px h-4 bg-zinc-800"></div>
+          <button type="button" id="btnToggleLandmarks" class="px-3 h-8 rounded-full hover:bg-zinc-800 flex items-center gap-1.5 text-zinc-300 hover:text-white font-mono text-[11px] transition-colors cursor-pointer border border-transparent" title="Toggle Location Landmarks">
+            <span>📍</span>
+            <span id="landmarkToggleText">Location: OFF</span>
+          </button>
+        </div>
+
+        <!-- Compass Widget -->
+        <div id="globeCompass" class="absolute top-20 left-8 z-30 pointer-events-auto flex items-center gap-3 bg-black/60 backdrop-blur-md px-3 py-2 border border-zinc-800 rounded-sm cursor-pointer hover:border-zinc-700 transition-colors shadow-lg" title="Click to reset North">
+          <div class="relative w-7 h-7 rounded-full border border-zinc-700 flex items-center justify-center">
+            <span class="absolute top-0.5 text-[8px] font-mono text-brand font-bold">N</span>
+            <span class="absolute bottom-0.5 text-[8px] font-mono text-zinc-500 font-bold">S</span>
+            <div id="compassNeedle" class="w-0.5 h-4 bg-brand rounded-full transition-transform duration-75"></div>
+          </div>
+          <div class="flex flex-col font-mono text-[10px] leading-tight text-zinc-400">
+            <span class="text-white font-semibold tracking-wider">COMPASS</span>
+            <span class="text-zinc-500">CLICK TO RESET</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Left Telemetry HUD -->
+      <div class="absolute top-6 left-8 pointer-events-none space-y-1.5 z-20">
+        <div class="flex items-center gap-2 text-zinc-400 font-mono text-[10px] tracking-[0.16em] uppercase">
+          <span class="text-brand inline-block animate-pulse">●</span>
+          <span class="text-white font-medium">BODY: MARS (SOL-IV)</span>
+          <span class="text-zinc-600">/</span>
+          <span class="text-zinc-400">EPHEMERIS: J2000</span>
+        </div>
+        <div class="font-mono text-[12px] text-zinc-300 tracking-wider">
+          RADIUS: 3,389.5 KM <span class="text-zinc-600">·</span> SOLAR FLUX: 589 W/m² <span class="text-zinc-600">·</span> LS: 054.2°
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Site Intelligence & Analogue Comparison -->
+      <aside class="absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-30 flex flex-col justify-between pointer-events-auto bg-[#0a0a0c]/95 backdrop-blur-xl border-l border-zinc-800 overflow-y-auto">
+        <div class="p-6 flex flex-col space-y-5">
+          <div class="space-y-1.5 pb-4 border-b border-zinc-800">
+            <div class="flex items-center justify-between">
+              <span id="sidebarRef" class="font-mono text-[10px] uppercase tracking-[0.18em] text-brand font-medium">ANALOGUE REGISTRY REF // JEZ-01</span>
+              <span class="font-mono text-[9px] text-zinc-400 px-1.5 py-0.5 bg-zinc-900 border border-zinc-800">ACTIVE LOCK</span>
+            </div>
+            <h1 id="sidebarTitle" class="font-sans text-[22px] text-white uppercase tracking-tight font-semibold pt-0.5">Jezero Crater</h1>
+            <p id="sidebarSubtitle" class="font-sans text-[13px] text-zinc-400 font-normal">Mars · Deltaic Paleolake System (Syrtis Major)</p>
+          </div>
+
+          <div class="flex flex-col space-y-2">
+            <div class="relative w-full overflow-hidden border border-zinc-800 bg-zinc-950">
+              <img id="sidebarImage" alt="Jezero Crater HiRISE Tile" class="w-full h-44 object-cover filter contrast-125 hover:scale-105 transition-transform duration-500" src="../globe/mars.jpg" onerror="this.onerror=null;this.src='../globe/mars.jpg'">
+              <div id="sidebarSensor" class="absolute top-2 left-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-zinc-300 border border-zinc-800">
+                MRO HiRISE RAW
+              </div>
+              <div class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/85 font-mono text-[9px] tracking-wider text-brand-light border border-zinc-800">
+                0.25 m/px RESOLUTION
+              </div>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[10px] text-zinc-400">
+              <span id="sidebarCoords">COORD: 18.384° N, 77.581° E</span>
+              <span class="text-zinc-500">CALIBRATED NIR</span>
+            </div>
+          </div>
+
+          <!-- Terrain Physical Profile -->
+          <div class="flex flex-col space-y-3 pt-1">
+            <div class="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em] font-medium flex items-center justify-between">
+              <span>TERRAIN PHYSICAL PROFILE</span>
+              <span class="text-zinc-600 text-[9px]">// TELEMETRY</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
+                <span class="font-sans text-[13px] text-zinc-400">Surface Slope</span>
+                <div class="text-right font-mono">
+                  <span id="sidebarSlope" class="text-[13px] text-zinc-100 font-medium">12.0°</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Traversable)</span>
+                </div>
+              </div>
+              <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
+                <span class="font-sans text-[13px] text-zinc-400">Mean Grain Size</span>
+                <div class="text-right font-mono">
+                  <span id="sidebarGrain" class="text-[13px] text-zinc-100 font-medium">0.20 mm</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Clay / Silt)</span>
+                </div>
+              </div>
+              <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
+                <span class="font-sans text-[13px] text-zinc-400">Relief Variance</span>
+                <div class="text-right font-mono">
+                  <span id="sidebarRelief" class="text-[13px] text-zinc-100 font-medium">2.5 km</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(Rim to Floor)</span>
+                </div>
+              </div>
+              <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
+                <span class="font-sans text-[13px] text-zinc-400">Atmospheric Press.</span>
+                <div class="text-right font-mono">
+                  <span id="sidebarPress" class="text-[13px] text-zinc-100 font-medium">6.1 mbar</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(CO₂ 95.3%)</span>
+                </div>
+              </div>
+              <div class="flex items-baseline justify-between py-2 border-b border-zinc-800/60">
+                <span class="font-sans text-[13px] text-zinc-400">Mean Surface Temp</span>
+                <div class="text-right font-mono">
+                  <span id="sidebarTemp" class="text-[13px] text-zinc-100 font-medium">-65.0 °C</span>
+                  <span class="text-[10px] text-zinc-500 ml-1.5">(-110° / +15°)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Closest Earth Analogue Match Card -->
+          <div class="flex flex-col space-y-2 pt-2 border-t border-zinc-800">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">CLOSEST EARTH ANALOGUE</span>
+              <span id="analogueScore" class="font-mono text-[10px] text-brand-light font-medium tracking-tight">89% MATCH</span>
+            </div>
+            <div class="flex flex-col space-y-1.5">
+              <div class="flex items-baseline justify-between">
+                <span id="analogueName" class="font-sans text-[15px] font-semibold text-white">Lake Salda, Turkey</span>
+                <span id="analogueCoords" class="font-mono text-[10px] text-zinc-400">37.55° N, 29.71° E</span>
+              </div>
+              <div class="w-full bg-zinc-800 h-1 overflow-hidden">
+                <div id="analogueBar" class="bg-brand h-full" style="width: 89%;"></div>
+              </div>
+              <p id="analogueDesc" class="font-sans text-[12px] text-zinc-400 pt-1 leading-relaxed">
+                Carbonate microbialite shoreline directly mirrors Jezero's ancient river delta and magnesium hydromagnesite sedimentation sequences.
+              </p>
+              <div class="pt-2 text-right">
+                <a href="../rankings/rankings.html" class="font-mono text-[10px] text-brand hover:text-brand-light transition-colors">
+                  View Full Discovery Rankings Table →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA & Subsystem Status Footer -->
+        <div class="p-6 border-t border-zinc-800 bg-[#0a0a0c]">
+          <button type="button" id="btnCompare" class="w-full py-3 px-4 bg-white text-black font-sans text-[13px] uppercase tracking-wider font-semibold hover:bg-brand hover:text-black transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+            <span>Compare Mars &amp; Earth Terrains</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </button>
+          <div class="flex justify-between items-center pt-3 font-mono text-[10px] text-zinc-500">
+            <span>SENSOR STATUS: NOMINAL</span>
+            <span>LATENCY: 14.2m LIGHT</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom Spectral Layer Bar & Coords Readout -->
+      <footer class="absolute bottom-0 left-0 right-0 sm:right-[400px] z-20 pointer-events-auto bg-black/85 backdrop-blur-md border-t border-zinc-800/80 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-[10px] text-zinc-500 uppercase tracking-[0.16em] hidden md:inline">SPECTRAL LAYER:</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnLayerVisible" class="py-1 text-white font-mono text-[10px] uppercase tracking-wider bg-transparent border-b-2 border-brand cursor-pointer transition-colors">Visible Albedo (Active)</button>
+            <button type="button" id="btnLayerTopo" class="py-1 text-zinc-400 hover:text-white font-mono text-[10px] uppercase tracking-wider bg-transparent border-b-2 border-transparent transition-colors cursor-pointer">Elevation / MOLA Topo</button>
+            <button type="button" id="btnLayerThermal" class="py-1 text-zinc-400 hover:text-white font-mono text-[10px] uppercase tracking-wider bg-transparent border-b-2 border-transparent transition-colors cursor-pointer">Thermal IR</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-6 ml-auto">
+          <div class="flex items-center gap-1 font-mono text-[10px] text-zinc-400">
+            <span>0</span>
+            <div class="flex flex-col items-center">
+              <div class="w-16 h-1 border-b border-l border-r border-zinc-500 flex items-end justify-center"></div>
+              <span class="mt-0.5">50 km</span>
+            </div>
+          </div>
+          <div class="font-mono text-[11px] text-zinc-200 tracking-wider tabular-nums flex items-center gap-2">
+            <span class="w-1.5 h-1.5 bg-brand inline-block"></span>
+            <span id="hudCoords">18.384° N, 77.581° E</span>
+            <span class="text-zinc-700">|</span>
+            <span class="text-zinc-500">ELEV:</span>
+            <span>-2,540 m</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <script src="../js/argal-data.js"></script>
+  <script src="../js/argal-globe.js"></script>
+  <script src="../js/argal-app.js"></script>
+</body>
+</html>
